@@ -1,0 +1,417 @@
+{
+  "info": {
+    "name": "¿Dónde está? · API",
+    "description": "Lost & Found del Tec Laguna (Proyecto #17 · Desarrollo Web FullStack I).\n\n1. Ajusta `baseUrl` (local: http://localhost:3000/api · OCI: http://<IP>/api).\n2. Pon las contraseñas en las variables `demoPassword` y `adminPassword` (las del .env; no las guardes en el repo).\n3. Corre \"Login demo\" y \"Login admin\": guardan `token` y `tokenAdmin` solos.\n4. \"Crear objeto\" guarda `objetoId` para las demás peticiones.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api"
+    },
+    {
+      "key": "demoNumeroControl",
+      "value": "22130001"
+    },
+    {
+      "key": "demoPassword",
+      "value": ""
+    },
+    {
+      "key": "adminUsuario",
+      "value": "ADMIN01"
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "objetoId",
+      "value": ""
+    },
+    {
+      "key": "registroNumeroControl",
+      "value": "24131085"
+    },
+    {
+      "key": "codigoVerificacion",
+      "value": ""
+    },
+    {
+      "key": "hoy",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login demo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroControl\": \"{{demoNumeroControl}}\",\n  \"password\": \"{{demoPassword}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('tokenAdmin', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroControl\": \"{{adminUsuario}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Registro (envía código al correo institucional)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/registro",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroControl\": \"{{registroNumeroControl}}\",\n  \"password\": \"Segura123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Verificar código",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/verificar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroControl\": \"{{registroNumeroControl}}\",\n  \"codigo\": \"{{codigoVerificacion}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Reenviar código",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/reenviar-codigo",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroControl\": \"{{registroNumeroControl}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Objetos · público",
+      "item": [
+        {
+          "name": "Listar (activos y reclamados)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/objetos"
+          }
+        },
+        {
+          "name": "Listar con filtros + paginación",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/objetos?tipo=encontrado&categoria=electronica&page=1&limit=6",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "objetos"
+              ],
+              "query": [
+                {
+                  "key": "tipo",
+                  "value": "encontrado"
+                },
+                {
+                  "key": "categoria",
+                  "value": "electronica"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "6"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar cerrados",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/objetos?estatus=cerrado"
+          }
+        },
+        {
+          "name": "Detalle sin sesión (sin contacto)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/objetos/{{objetoId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Objetos · usuario",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "Crear objeto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('objetoId', pm.response.json()._id);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('hoy', new Date().toISOString().slice(0, 10));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Gorra de los Algodoneros\",\n  \"descripcion\": \"Gorra verde que dejé en la banca junto a la cafetería.\",\n  \"tipo\": \"perdido\",\n  \"categoria\": \"ropa_accesorios\",\n  \"lugar\": \"cafeteria\",\n  \"fecha\": \"{{hoy}}\",\n  \"telefonoContacto\": \"8711234567\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Detalle con sesión (con contacto)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/objetos/{{objetoId}}"
+          }
+        },
+        {
+          "name": "Mis reportes",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/objetos/mios"
+          }
+        },
+        {
+          "name": "Reclamar (falla si es tu propio reporte)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/objetos/{{objetoId}}/reclamar"
+          }
+        },
+        {
+          "name": "Eliminar como usuario → 403",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/objetos/{{objetoId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Objetos · admin",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{tokenAdmin}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "Panel admin: reclamados",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/objetos?estatus=reclamado"
+          }
+        },
+        {
+          "name": "Editar (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos/{{objetoId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Gorra verde de los Algodoneros\",\n  \"lugar\": \"canchas_gimnasio\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Cerrar caso",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/objetos/{{objetoId}}/cerrar"
+          }
+        },
+        {
+          "name": "Eliminar",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/objetos/{{objetoId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Errores (ejemplos)",
+      "item": [
+        {
+          "name": "Crear sin token → 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Filtro inválido → 400",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/objetos?tipo=robado"
+          }
+        },
+        {
+          "name": "ID inválido → 404",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/objetos/abc"
+          }
+        },
+        {
+          "name": "Ruta inexistente → 404",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/no-existe"
+          }
+        }
+      ]
+    }
+  ]
+}
