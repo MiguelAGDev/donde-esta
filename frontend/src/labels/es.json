@@ -332,7 +332,22 @@
       "NO_RECLAMABLE": "Este objeto ya no está disponible para reclamar.",
       "NO_CERRABLE": "Este caso ya está cerrado.",
       "TOKEN_EXPIRADO": "Tu sesión expiró. Inicia sesión de nuevo.",
-      "SOLO_ADMIN": "Solo el admin puede hacer esto."
+      "TOKEN_INVALIDO": "Tu sesión no es válida. Inicia sesión de nuevo.",
+      "SIN_SESION": "Necesitas iniciar sesión.",
+      "SOLO_ADMIN": "Solo el admin puede hacer esto.",
+      "VALIDACION": "Revisa los campos marcados.",
+      "JSON_INVALIDO": "Los datos enviados no son válidos.",
+      "CUERPO_MUY_GRANDE": "Los datos enviados son demasiado grandes.",
+      "ID_INVALIDO": "Este reporte no existe.",
+      "NO_ENCONTRADO": "Este reporte no existe.",
+      "RUTA_NO_ENCONTRADA": "No encontramos lo que buscas.",
+      "YA_EXISTE": "Ese registro ya existe.",
+      "USUARIO_NO_ENCONTRADO": "No hay una cuenta con ese número de control.",
+      "YA_VERIFICADO": "Tu cuenta ya está verificada. Inicia sesión.",
+      "ESPERA_REENVIO": "Espera {segundos} s para pedir otro código.",
+      "INTENTOS_AGOTADOS": "Demasiados intentos. Pide un código nuevo.",
+      "CORREO_NO_ENVIADO": "No pudimos enviar el correo. Inténtalo más tarde.",
+      "ERROR_INTERNO": "Error del servidor. Inténtalo más tarde."
     }
   },
 
