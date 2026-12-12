@@ -141,6 +141,8 @@ npm run dev                 # http://localhost:5173
 | `/login` · `/registro` · `/verificar` | Sesión, registro por número de control y código de 6 dígitos | Público |
 | `*` | 404 | Público |
 
+**Fotos de ejemplo:** algunos objetos del seed usan fotos servidas por la propia app (`imagenUrl: "/fotos/archivo.jpg"`). Viven en `frontend/public/fotos/`, que **no se sube a Git**: cópialas a mano en cada máquina (o al servidor antes de `npm run build`). Si falta una foto, la tarjeta muestra el ícono de la categoría.
+
 **Reglas del frontend**
 
 - Ningún componente usa `fetch` directo: todo pasa por [`src/services/api.js`](frontend/src/services/api.js), que agrega `Authorization: Bearer …` cuando hay sesión.
