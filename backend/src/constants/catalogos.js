@@ -48,6 +48,11 @@ export const VERIFICACION = {
   intentosMaximos: 5,
 };
 
+// Búsqueda por texto (?q=) en nombre y descripción.
+export const BUSQUEDA = {
+  longitudMaxima: 80,
+};
+
 export const PAGINACION = {
   limitePorDefecto: 12,
   limiteMaximo: 50,

@@ -843,6 +843,168 @@
           }
         },
         {
+          "name": "Buscar q=calculadora",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"encuentra la calculadora\", () => { const j = pm.response.json(); pm.expect(j.total).to.eql(1); pm.expect(j.data[0].nombre).to.eql('Calculadora Casio fx-991'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/objetos?q=calculadora"
+          }
+        },
+        {
+          "name": "Buscar sin acentos ni mayúsculas (QUIMICA)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"encuentra «Química»\", () => { const j = pm.response.json(); pm.expect(j.total).to.be.at.least(1); j.data.forEach((o) => pm.expect((o.nombre + ' ' + o.descripcion).toLowerCase()).to.include('química')); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/objetos?q=QUIMICA"
+          }
+        },
+        {
+          "name": "Buscar en la descripción (santos)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"encuentra el termo\", () => { const j = pm.response.json(); pm.expect(j.data.map((o) => o.nombre)).to.include('Termo azul Stanley'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/objetos?q=santos"
+          }
+        },
+        {
+          "name": "Buscar + filtro (q=termo&tipo=perdido)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"el termo es encontrado: 0\", () => { const j = pm.response.json(); pm.expect(j.total).to.eql(0); pm.expect(j.data).to.eql([]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/objetos?q=termo&tipo=perdido"
+          }
+        },
+        {
+          "name": "Buscar caracteres especiales no rompe (.*)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"se buscan literal: 0\", () => { const j = pm.response.json(); pm.expect(j.total).to.eql(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/objetos?q=.*"
+          }
+        },
+        {
+          "name": "Buscar vacío = sin búsqueda",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"los 10 visibles\", () => { const j = pm.response.json(); pm.expect(j.total).to.eql(10); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/objetos?q=%20%20"
+          }
+        },
+        {
+          "name": "Buscar repetido (q=a&q=b) → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('codigo VALIDACION', () => pm.expect(pm.response.json().codigo).to.eql('VALIDACION'));",
+                  "pm.test(\"detalle en q\", () => { const j = pm.response.json(); pm.expect(j.detalles).to.have.property('q'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/objetos?q=a&q=b"
+          }
+        },
+        {
+          "name": "Buscar demasiado largo → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('codigo VALIDACION', () => pm.expect(pm.response.json().codigo).to.eql('VALIDACION'));",
+                  "pm.test(\"máximo 80\", () => { const j = pm.response.json(); pm.expect(j.detalles.q).to.include('80'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/objetos?q=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        },
+        {
           "name": "Filtro inválido → 400",
           "event": [
             {

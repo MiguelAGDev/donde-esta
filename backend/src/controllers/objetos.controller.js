@@ -8,6 +8,7 @@ import {
   ESTATUS_VISIBLES_POR_DEFECTO,
   REGEX,
   PAGINACION,
+  BUSQUEDA,
 } from '../constants/catalogos.js';
 
 // Campos que el usuario puede mandar al crear; el admin además puede cambiar "estatus" al editar.
@@ -47,6 +48,41 @@ function leerFiltro(query, nombre, permitidos, detalles) {
     return undefined;
   }
   return valor;
+}
+
+// ?q= → texto limpio, o undefined si no hay búsqueda. Una sola vez y como texto (no arreglos ni objetos).
+function leerBusqueda(query, detalles) {
+  const valor = query.q;
+  if (valor === undefined) return undefined;
+  if (typeof valor !== 'string') {
+    detalles.q = M.campos.valorInvalido;
+    return undefined;
+  }
+  const texto = valor.trim().replace(/\s+/g, ' ');
+  if (texto.length > BUSQUEDA.longitudMaxima) {
+    detalles.q = M.campos.busquedaLarga(BUSQUEDA.longitudMaxima);
+    return undefined;
+  }
+  return texto || undefined;
+}
+
+// Variantes con y sin acento (y su mayúscula) de cada vocal y la ñ.
+const VARIANTES = {
+  a: 'aáàäâAÁÀÄÂ',
+  e: 'eéèëêEÉÈËÊ',
+  i: 'iíìïîIÍÌÏÎ',
+  o: 'oóòöôOÓÒÖÔ',
+  u: 'uúùüûUÚÙÜÛ',
+  n: 'nñNÑ',
+};
+
+// Texto del usuario → patrón seguro: se escapan los caracteres especiales de regex y la
+// búsqueda ignora mayúsculas y acentos ("quimica" encuentra "Química").
+function patronBusqueda(texto) {
+  const sinAcentos = texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  return [...sinAcentos]
+    .map((c) => (VARIANTES[c] ? `[${VARIANTES[c]}]` : c.replace(/[.*+?^${}()|[\]\\/-]/g, '\\$&')))
+    .join('');
 }
 
 function leerPaginacion(query) {
@@ -106,17 +142,22 @@ async function poblar(objeto) {
 
 // ---------- controladores ----------
 
-// GET /api/objetos?tipo=&estatus=&categoria=&page=&limit=
+// GET /api/objetos?q=&tipo=&estatus=&categoria=&page=&limit=
 export async function listar(req, res) {
   const detalles = {};
   const tipo = leerFiltro(req.query, 'tipo', TIPOS, detalles);
   const estatus = leerFiltro(req.query, 'estatus', ESTATUS, detalles);
   const categoria = leerFiltro(req.query, 'categoria', CATEGORIAS, detalles);
+  const q = leerBusqueda(req.query, detalles);
   if (Object.keys(detalles).length > 0) throw errores.validacion(detalles);
 
   const filtro = { estatus: estatus ?? { $in: ESTATUS_VISIBLES_POR_DEFECTO } };
   if (tipo) filtro.tipo = tipo;
   if (categoria) filtro.categoria = categoria;
+  if (q) {
+    const regex = { $regex: patronBusqueda(q), $options: 'i' };
+    filtro.$or = [{ nombre: regex }, { descripcion: regex }];
+  }
 
   // El admin ve quién reclamó (Panel admin); el resto, la vista pública.
   const opciones =

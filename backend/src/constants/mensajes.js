@@ -52,6 +52,7 @@ export const MENSAJES = {
     codigoInvalido: 'El código tiene 6 dígitos.',
     valorInvalido: 'Valor inválido.',
     filtroInvalido: (permitidos) => `Valor no permitido. Usa: ${permitidos.join(', ')}.`,
+    busquedaLarga: (max) => `La búsqueda debe tener máximo ${max} caracteres.`,
   },
 
   correo: {
