@@ -246,7 +246,9 @@ Importa [`docs/donde-esta.postman_collection.json`](docs/donde-esta.postman_coll
 
 ## Despliegue en OCI
 
-**App en línea:** https://129.158.243.203 · API: https://129.158.243.203/api/health
+**App en línea:** http://129-158-243-203.sslip.io (dominio público gratuito de [sslip.io](https://sslip.io), que apunta a la IP) · http://129.158.243.203 · API: `/api/health`
+
+> HTTPS (`https://129-158-243-203.sslip.io` y `https://129.158.243.203`) ya tiene certificados en el servidor; solo falta abrir TCP 443 en la Security List de OCI.
 
 Instancia Rocky Linux 8 con Node 22, MongoDB 8, PM2 y Nginx (basado en el material del curso del 3 y 4 de diciembre).
 
