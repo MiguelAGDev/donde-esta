@@ -246,9 +246,9 @@ Importa [`docs/donde-esta.postman_collection.json`](docs/donde-esta.postman_coll
 
 ## Despliegue en OCI
 
-**App en línea:** http://129-158-243-203.sslip.io (dominio público gratuito de [sslip.io](https://sslip.io), que apunta a la IP) · http://129.158.243.203 · API: `/api/health`
+**App en línea:** https://129-158-243-203.sslip.io · también https://129.158.243.203 · API: `/api/health`
 
-> HTTPS (`https://129-158-243-203.sslip.io` y `https://129.158.243.203`) ya tiene certificados en el servidor; solo falta abrir TCP 443 en la Security List de OCI.
+> `129-158-243-203.sslip.io` es un dominio público gratuito de [sslip.io](https://sslip.io) que apunta a la IP. Las dos direcciones tienen certificado de Let's Encrypt, y `http://` redirige a `https://`.
 
 Instancia Rocky Linux 8 con Node 22, MongoDB 8, PM2 y Nginx (basado en el material del curso del 3 y 4 de diciembre).
 
@@ -340,7 +340,8 @@ sudo certbot certonly --webroot -w /usr/share/nginx/html/donde-esta \
 - Nginx: un `server` en el 443 con `ssl_certificate /etc/letsencrypt/live/donde-esta/fullchain.pem` y `ssl_certificate_key …/privkey.pem`. Las ubicaciones de la app viven en `/etc/nginx/donde-esta-app.conf` y las incluyen el 80 y el 443.
 - Renovación: `certbot-renew.timer` (systemd) corre `certbot renew` dos veces al día y recarga Nginx; en la renovación, `renew_before_expiry = 3 days`.
 - `CORS_ORIGIN` del `.env` incluye `https://<IP_PUBLICA>`.
-- En OCI, la Security List debe permitir TCP 443. Ya con el 443 abierto, `~/activar-https.sh` hace que el 80 redirija a HTTPS.
+- En OCI, la Security List permite TCP 443. `~/activar-https.sh` hace que el 80 redirija a HTTPS, salvo `/.well-known/acme-challenge/`, que se deja libre para las renovaciones.
+- El dominio `129-158-243-203.sslip.io` tiene su propio certificado de 90 días: `certbot certonly --webroot -w … -d 129-158-243-203.sslip.io --cert-name donde-esta-dominio`. Tiene además su propio bloque `server` en el 443.
 
 ### Redeploy
 
