@@ -6,7 +6,6 @@
     "descripcion": "Objetos perdidos y encontrados del Instituto Tecnológico de La Laguna.",
     "tituloPestana": "{pagina} · ¿Dónde está?"
   },
-
   "nav": {
     "inicio": "Inicio",
     "objetos": "Objetos",
@@ -21,19 +20,16 @@
     "saludo": "Hola, {nombre}",
     "etiquetaAdmin": "Admin"
   },
-
   "tema": {
     "claro": "Modo claro",
     "oscuro": "Modo oscuro",
     "cambiar": "Cambiar tema"
   },
-
   "footer": {
     "aviso": "Proyecto escolar · no oficial del Tec Laguna",
     "materia": "Desarrollo Web FullStack I · ITL · Proyecto #17",
     "derechos": "© {anio} ¿Dónde está?"
   },
-
   "comun": {
     "cargando": "Cargando…",
     "guardar": "Guardar",
@@ -51,10 +47,12 @@
     "opcional": "(opcional)",
     "seleccionar": "Selecciona una opción",
     "todos": "Todos",
-    "sinDato": "—"
+    "sinDato": "—",
+    "mostrarPassword": "Mostrar contraseña",
+    "ocultarPassword": "Ocultar contraseña"
   },
-
   "inicio": {
+    "heroEtiqueta": "Objetos perdidos y encontrados · Tec Laguna",
     "heroPregunta": "¿Dónde está?",
     "heroTexto": "¿Perdiste tu credencial, tu termo o tu calculadora en el Tec? ¿Encontraste algo que no es tuyo? Repórtalo aquí y ayúdalo a volver con su dueño.",
     "ctaBuscar": "Buscar objetos",
@@ -67,7 +65,6 @@
     "paso3Titulo": "Recupera",
     "paso3Texto": "El admin verifica en persona, entrega el objeto y cierra el caso."
   },
-
   "objetos": {
     "titulo": "Objetos perdidos y encontrados",
     "subtitulo": "Filtra por tipo, estatus o categoría.",
@@ -81,7 +78,6 @@
     "resultadoUno": "1 objeto",
     "nuevoReporte": "Reportar objeto"
   },
-
   "filtros": {
     "titulo": "Filtros",
     "tipo": "Tipo",
@@ -90,7 +86,6 @@
     "estatusPorDefecto": "Activos y reclamados",
     "limpiar": "Limpiar filtros"
   },
-
   "paginacion": {
     "anterior": "Anterior",
     "siguiente": "Siguiente",
@@ -98,14 +93,12 @@
     "porPagina": "Por página",
     "mostrando": "Mostrando {desde}–{hasta} de {total}"
   },
-
   "tarjeta": {
     "fechaPerdido": "Se perdió el {fecha}",
     "fechaEncontrado": "Se encontró el {fecha}",
     "enLugar": "en {lugar}",
     "sinImagen": "Sin foto"
   },
-
   "detalle": {
     "cargando": "Cargando reporte…",
     "noExisteTitulo": "Este reporte no existe",
@@ -126,9 +119,10 @@
     "contactoCorreo": "Correo",
     "contactoTelefono": "Teléfono / WhatsApp",
     "contactoBloqueado": "Inicia sesión para ver los datos de contacto.",
-    "contactoBloqueadoCta": "Iniciar sesión"
+    "contactoBloqueadoCta": "Iniciar sesión",
+    "historial": "Historial",
+    "accionesAdmin": "Acciones de admin"
   },
-
   "acciones": {
     "esMio": "Es mío",
     "loTengo": "Lo tengo",
@@ -139,7 +133,6 @@
     "eliminar": "Eliminar",
     "eliminando": "Eliminando…"
   },
-
   "modales": {
     "eliminarTitulo": "¿Eliminar este reporte?",
     "eliminarTexto": "Se borrará «{nombre}» de forma permanente. Esta acción no se puede deshacer.",
@@ -148,7 +141,6 @@
     "cerrarTexto": "Confirma que «{nombre}» ya volvió con su dueño. El caso dejará de aparecer en el listado.",
     "cerrarConfirmar": "Sí, cerrar caso"
   },
-
   "formulario": {
     "tituloAlta": "Reportar un objeto",
     "subtituloAlta": "Cuéntanos qué perdiste o qué encontraste.",
@@ -161,7 +153,11 @@
     "imagenNoCarga": "No se pudo cargar la imagen",
     "campos": {
       "tipo": {
-        "label": "¿Qué quieres reportar?"
+        "label": "¿Qué quieres reportar?",
+        "opciones": {
+          "perdido": "Perdí algo",
+          "encontrado": "Encontré algo"
+        }
       },
       "nombre": {
         "label": "Nombre del objeto",
@@ -199,7 +195,6 @@
       }
     }
   },
-
   "validacion": {
     "requerido": "Este campo es obligatorio.",
     "minCaracteres": "Debe tener al menos {min} caracteres.",
@@ -215,7 +210,6 @@
     "codigoInvalido": "El código tiene 6 dígitos.",
     "revisaCampos": "Revisa los campos marcados."
   },
-
   "auth": {
     "login": {
       "titulo": "Iniciar sesión",
@@ -259,7 +253,6 @@
       "revisaSpam": "¿No llega? Revisa tu carpeta de spam o correo no deseado."
     }
   },
-
   "misReportes": {
     "titulo": "Mis reportes",
     "subtitulo": "Los objetos que has reportado.",
@@ -268,11 +261,11 @@
     "vacioTitulo": "Aún no has reportado nada",
     "vacioTexto": "Si perdiste o encontraste algo, repórtalo aquí."
   },
-
   "admin": {
     "titulo": "Panel admin",
     "subtitulo": "Casos reclamados pendientes de cerrar.",
     "pendientes": "{total} pendientes",
+    "pendienteUno": "1 pendiente",
     "cargando": "Cargando casos…",
     "errorTitulo": "No pudimos cargar los casos",
     "vacioTitulo": "No hay casos pendientes",
@@ -286,14 +279,12 @@
       "acciones": "Acciones"
     }
   },
-
   "noEncontrado": {
     "codigo": "404",
     "titulo": "¿Dónde está esta página?",
     "texto": "Buscamos en todo el campus y no apareció.",
     "boton": "Volver al inicio"
   },
-
   "toasts": {
     "reporteCreado": "Reporte publicado",
     "reporteActualizado": "Cambios guardados",
@@ -308,7 +299,6 @@
     "cuentaVerificada": "¡Cuenta verificada! Ya puedes iniciar sesión.",
     "codigoReenviado": "Te enviamos un código nuevo."
   },
-
   "errores": {
     "generico": "Algo salió mal. Inténtalo de nuevo.",
     "red": "No hay conexión con el servidor.",
@@ -350,7 +340,6 @@
       "ERROR_INTERNO": "Error del servidor. Inténtalo más tarde."
     }
   },
-
   "catalogos": {
     "tipo": {
       "perdido": "Perdido",
@@ -384,7 +373,6 @@
       "otro": "Otro"
     }
   },
-
   "accesibilidad": {
     "saltarAlContenido": "Saltar al contenido",
     "fotoDe": "Foto de {nombre}",
