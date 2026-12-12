@@ -243,7 +243,9 @@ Importa [`docs/donde-esta.postman_collection.json`](docs/donde-esta.postman_coll
 
 ## Despliegue en OCI
 
-Instancia Rocky Linux con Node 22, MongoDB 8, PM2 y Nginx (basado en el material del curso del 3 y 4 de diciembre).
+**App en línea:** http://129.158.243.203 · API: http://129.158.243.203/api/health
+
+Instancia Rocky Linux 8 con Node 22, MongoDB 8, PM2 y Nginx (basado en el material del curso del 3 y 4 de diciembre).
 
 ```bash
 ssh -i <llave> rocky@<IP_PUBLICA>
@@ -255,29 +257,55 @@ cd donde-esta/backend && cp .env.example .env && nano .env
 npm install --omit=dev && npm run seed   # sin dependencias de desarrollo (Newman)
 curl http://127.0.0.1:3000/api/health
 
-# 2. API con PM2
-pm2 start src/server.js --name donde-esta-api
+# 2. API con PM2 (arranca sola al reiniciar el servidor)
+pm2 start src/server.js --name donde-esta-api --max-memory-restart 250M
 pm2 save && pm2 startup     # ejecutar el comando que imprime
+
+# 3. Frontend: la API se llama por la misma IP, en /api
+cd ~/donde-esta/frontend
+echo "VITE_API_URL=/api" > .env.production
+npm install && npm run build
+sudo mkdir -p /usr/share/nginx/html/donde-esta
+sudo cp -r dist/* /usr/share/nginx/html/donde-esta/
+sudo restorecon -R /usr/share/nginx/html/donde-esta   # etiqueta SELinux para que Nginx lea los archivos
 ```
 
-Nginx (`/etc/nginx/conf.d/donde-esta.conf`): sirve el build del frontend y hace proxy de `/api` a Node.
+Las fotos de ejemplo no están en el repo: antes del `npm run build` se copian desde la laptop.
+
+```bash
+scp -i <llave> frontend/public/fotos/*.jpg rocky@<IP_PUBLICA>:donde-esta/frontend/public/fotos/
+```
+
+Nginx (`/etc/nginx/conf.d/donde-esta.conf`): sirve el build del frontend y hace proxy de `/api` a Node. `default_server` hace que gane sobre el sitio de ejemplo que trae `nginx.conf`.
 
 ```nginx
 server {
-    listen 80;
-    server_name _;
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name <IP_PUBLICA>;
     root /usr/share/nginx/html/donde-esta;
     index index.html;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
 
     location /api/ {
         proxy_pass http://127.0.0.1:3000/api/;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location /assets/ {
+        expires 30d;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
     }
 
     location / {
-        try_files $uri /index.html;
+        try_files $uri /index.html;   # React Router al recargar
     }
 }
 ```
@@ -288,13 +316,16 @@ sudo nginx -t && sudo systemctl reload nginx
 sudo setsebool -P httpd_can_network_connect 1
 ```
 
+En OCI, la Security List de la VCN debe permitir entrada TCP en los puertos 22 y 80.
+
 ### Redeploy
 
 ```bash
 cd ~/donde-esta && git pull
 cd backend && npm install --omit=dev && pm2 restart donde-esta-api
-# frontend: npm install && npm run build && sudo cp -r dist/* /usr/share/nginx/html/donde-esta/
-sudo systemctl reload nginx
+cd ../frontend && npm install && npm run build
+sudo rm -rf /usr/share/nginx/html/donde-esta/*
+sudo cp -r dist/* /usr/share/nginx/html/donde-esta/ && sudo restorecon -R /usr/share/nginx/html/donde-esta
 ```
 
 ---
