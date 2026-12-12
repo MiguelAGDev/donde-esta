@@ -357,6 +357,6 @@ sudo cp -r dist/* /usr/share/nginx/html/donde-esta/ && sudo restorecon -R /usr/s
 | Integrante | Rol principal | También hizo |
 |---|---|---|
 | Miguel Ángel | **Backend**: API Express, modelos, auth con JWT y verificación por correo, seed y pruebas | Instaló el software del servidor (Node, MongoDB, PM2, Nginx, certbot) y montó la app en OCI |
-| Azucena | **Frontend**: React, rutas, páginas, formularios y diseño | Creó la instancia de OCI y configuró sus reglas de seguridad |
+| Azucena | **Frontend**: React, rutas, páginas, formularios y diseño | Creó y configuró la instancia de OCI (red y reglas de seguridad) |
 
 Lo demás (README, datos de ejemplo, pruebas en el navegador y la demo) lo hicieron los dos.
