@@ -5,6 +5,8 @@ export const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000/a
 export const CORREO_DOMINIO = 'correo.itlalaguna.edu.mx';
 export const correoInstitucional = (numeroControl) => `alu.${numeroControl}@${CORREO_DOMINIO}`;
 
+export const BUSQUEDA_MAXIMA = 80;
+
 export const TAMANOS_PAGINA = [6, 12, 24];
 export const TAMANO_PAGINA_DEFECTO = 12;
 export const SEGUNDOS_REENVIO = 60;

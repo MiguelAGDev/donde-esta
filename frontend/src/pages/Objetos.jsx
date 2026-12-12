@@ -9,7 +9,7 @@ import { usePeticion } from '../hooks/usePeticion.js';
 import { useAuth } from '../hooks/useAuth.js';
 import { useTitulo } from '../hooks/useTitulo.js';
 import { api } from '../services/api.js';
-import { TAMANO_PAGINA_DEFECTO } from '../config.js';
+import { BUSQUEDA_MAXIMA, TAMANO_PAGINA_DEFECTO } from '../config.js';
 import { conCambios, leerPaginacion } from '../utils/paginacion.js';
 import { L, fmt } from '../labels';
 
@@ -28,8 +28,9 @@ export default function Objetos() {
   const [params, setParams] = useSearchParams();
 
   const filtros = Object.fromEntries(FILTROS.map((campo) => [campo, filtroValido(params, campo)]));
+  const q = (params.get('q') ?? '').trim().slice(0, BUSQUEDA_MAXIMA);
   const { page, limit } = leerPaginacion(params);
-  const consulta = { ...filtros, page, limit };
+  const consulta = { q, ...filtros, page, limit };
 
   const { datos, error, cargando, recargar } = usePeticion(
     () => api.objetos.listar(consulta),
@@ -38,7 +39,8 @@ export default function Objetos() {
 
   const actualizar = (cambios) => setParams(conCambios(params, cambios));
 
-  const hayFiltros = FILTROS.some((campo) => filtros[campo]);
+  const hayFiltros = Boolean(q) || FILTROS.some((campo) => filtros[campo]);
+  const limpiarTodo = () => actualizar({ q: '', tipo: '', estatus: '', categoria: '', page: '' });
   const total = datos?.total ?? 0;
 
   return (
@@ -51,9 +53,9 @@ export default function Objetos() {
       </Encabezado>
 
       <Filtros
-        valores={filtros}
+        valores={{ ...filtros, q }}
         onCambiar={(campo, valor) => actualizar({ [campo]: valor, page: '' })}
-        onLimpiar={() => actualizar({ tipo: '', estatus: '', categoria: '', page: '' })}
+        onLimpiar={limpiarTodo}
       />
 
       <p className="mt-6 mb-4 text-sm font-medium text-slate-600 dark:text-slate-300" aria-live="polite">
@@ -68,9 +70,13 @@ export default function Objetos() {
         errorTitulo={O.errorTitulo}
         onReintentar={recargar}
         vacio={
-          <EstadoVacio Icono={SearchX} titulo={hayFiltros ? O.vacioTitulo : O.vacioSinReportes} texto={hayFiltros ? O.vacioTexto : undefined}>
+          <EstadoVacio
+            Icono={SearchX}
+            titulo={q ? fmt(O.vacioBusqueda, { q }) : hayFiltros ? O.vacioTitulo : O.vacioSinReportes}
+            texto={hayFiltros ? O.vacioTexto : undefined}
+          >
             {hayFiltros && (
-              <button type="button" className="btn-secundario" onClick={() => actualizar({ tipo: '', estatus: '', categoria: '', page: '' })}>
+              <button type="button" className="btn-secundario" onClick={limpiarTodo}>
                 {L.filtros.limpiar}
               </button>
             )}

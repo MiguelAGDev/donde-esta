@@ -67,11 +67,12 @@
   },
   "objetos": {
     "titulo": "Objetos perdidos y encontrados",
-    "subtitulo": "Filtra por tipo, estatus o categoría.",
+    "subtitulo": "Busca por nombre o descripción, o filtra por tipo, estatus y categoría.",
     "cargando": "Buscando objetos…",
     "errorTitulo": "No pudimos cargar los objetos",
     "errorTexto": "Revisa tu conexión e inténtalo de nuevo.",
     "vacioTitulo": "No hay objetos con esos filtros",
+    "vacioBusqueda": "No encontramos nada con «{q}»",
     "vacioTexto": "Prueba con otros filtros o reporta uno nuevo.",
     "vacioSinReportes": "Todavía no hay reportes. ¡Sé el primero!",
     "resultados": "{total} objetos",
@@ -84,7 +85,10 @@
     "estatus": "Estatus",
     "categoria": "Categoría",
     "estatusPorDefecto": "Activos y reclamados",
-    "limpiar": "Limpiar filtros"
+    "limpiar": "Limpiar filtros",
+    "buscar": "Buscar objetos",
+    "buscarPlaceholder": "Busca por nombre o descripción: termo, credencial, llaves…",
+    "borrarBusqueda": "Borrar búsqueda"
   },
   "paginacion": {
     "anterior": "Anterior",
