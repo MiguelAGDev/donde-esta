@@ -1,0 +1,1942 @@
+{
+  "info": {
+    "name": "¿Dónde está? · Pruebas de la API",
+    "description": "Se corre con \"npm test\" desde backend/ (tests/run.js levanta una API en modo test con la base donde_esta_test). Las peticiones dependen del orden: no se corren sueltas.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Health y middleware",
+      "item": [
+        {
+          "name": "GET /health → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"ok y db conectada\", () => { const j = pm.response.json(); pm.expect(j.ok).to.eql(true); pm.expect(j.db).to.eql('conectada'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health"
+          }
+        },
+        {
+          "name": "Ruta inexistente → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('codigo RUTA_NO_ENCONTRADA', () => pm.expect(pm.response.json().codigo).to.eql('RUTA_NO_ENCONTRADA'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/no-existe"
+          }
+        },
+        {
+          "name": "CORS: origen ajeno sin permiso",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('sin header CORS', () => pm.expect(pm.response.headers.has('Access-Control-Allow-Origin')).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://sitio-ajeno.com"
+              }
+            ],
+            "url": "{{baseUrl}}/health"
+          }
+        },
+        {
+          "name": "JSON mal formado → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('codigo JSON_INVALIDO', () => pm.expect(pm.response.json().codigo).to.eql('JSON_INVALIDO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{malo"
+            }
+          }
+        },
+        {
+          "name": "CORS: origen del frontend permitido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('header CORS', () => pm.expect(pm.response.headers.get('Access-Control-Allow-Origin')).to.eql('http://localhost:5173'));",
+                  "pm.test('sin X-Powered-By', () => pm.expect(pm.response.headers.has('X-Powered-By')).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Auth: login",
+      "item": [
+        {
+          "name": "Login sin datos → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('codigo VALIDACION', () => pm.expect(pm.response.json().codigo).to.eql('VALIDACION'));",
+                  "pm.test(\"detalle por campo\", () => { const j = pm.response.json(); pm.expect(j.detalles).to.have.all.keys(\"numeroControl\", \"password\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Login contraseña incorrecta → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+                  "pm.test('codigo CREDENCIALES_INVALIDAS', () => pm.expect(pm.response.json().codigo).to.eql('CREDENCIALES_INVALIDAS'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroControl\": \"{{demoNumeroControl}}\",\n  \"password\": \"malaPass1\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login con inyección NoSQL → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('codigo VALIDACION', () => pm.expect(pm.response.json().codigo).to.eql('VALIDACION'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroControl\": {\n    \"$gt\": \"\"\n  },\n  \"password\": {\n    \"$gt\": \"\"\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Login demo → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"token y perfil\", () => { const j = pm.response.json(); pm.expect(j.token).to.be.a('string'); pm.expect(j.usuario.rol).to.eql('usuario'); pm.expect(j.usuario).to.not.have.property('password'); });",
+                  "pm.test(\"correo institucional\", () => { const j = pm.response.json(); pm.expect(j.usuario.correo).to.eql('alu.' + pm.variables.get('demoNumeroControl') + '@correo.itlalaguna.edu.mx'); });",
+                  "pm.collectionVariables.set('tokenDemo', pm.response.json().token);",
+                  "pm.collectionVariables.set('demoId', pm.response.json().usuario._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroControl\": \"{{demoNumeroControl}}\",\n  \"password\": \"{{demoPassword}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login admin (minúsculas y espacios) → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"rol admin\", () => { const j = pm.response.json(); pm.expect(j.usuario.rol).to.eql('admin'); });",
+                  "pm.collectionVariables.set('tokenAdmin', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroControl\": \" admin01 \",\n  \"password\": \"{{adminPassword}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Auth: registro y verificación",
+      "item": [
+        {
+          "name": "Registro con formato inválido → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('codigo VALIDACION', () => pm.expect(pm.response.json().codigo).to.eql('VALIDACION'));",
+                  "pm.test(\"detalles\", () => { const j = pm.response.json(); pm.expect(j.detalles).to.have.all.keys(\"numeroControl\", \"password\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/registro",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroControl\": \"123\",\n  \"password\": \"abc\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Registro con contraseña débil → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test(\"detalle password\", () => { const j = pm.response.json(); pm.expect(j.detalles).to.have.property(\"password\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/registro",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroControl\": \"24131085\",\n  \"password\": \"soloLetras\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Registro fuera del padrón → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('codigo NO_EN_PADRON', () => pm.expect(pm.response.json().codigo).to.eql('NO_EN_PADRON'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/registro",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroControl\": \"99130000\",\n  \"password\": \"Segura123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Registro → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test(\"nombre del padrón y correo derivado\", () => { const j = pm.response.json(); pm.expect(j.nombre).to.eql('Emiliano Torres Galindo'); pm.expect(j.correo).to.eql('alu.24131085@correo.itlalaguna.edu.mx'); });",
+                  "pm.test(\"código de prueba (solo modo test)\", () => { const j = pm.response.json(); pm.expect(j.codigoPrueba).to.match(/^\\d{6}$/); });",
+                  "pm.collectionVariables.set('codigo', pm.response.json().codigoPrueba);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/registro",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroControl\": \"24131085\",\n  \"password\": \"Segura123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Registro repetido de inmediato → 429",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 429', () => pm.response.to.have.status(429));",
+                  "pm.test('codigo ESPERA_REENVIO', () => pm.expect(pm.response.json().codigo).to.eql('ESPERA_REENVIO'));",
+                  "pm.test(\"segundos de espera\", () => { const j = pm.response.json(); pm.expect(j.detalles.segundos).to.be.above(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/registro",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroControl\": \"24131085\",\n  \"password\": \"Segura123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Reenviar código de inmediato → 429",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 429', () => pm.response.to.have.status(429));",
+                  "pm.test('codigo ESPERA_REENVIO', () => pm.expect(pm.response.json().codigo).to.eql('ESPERA_REENVIO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/reenviar-codigo",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroControl\": \"24131085\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login sin verificar → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('codigo NO_VERIFICADO', () => pm.expect(pm.response.json().codigo).to.eql('NO_VERIFICADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroControl\": \"24131085\",\n  \"password\": \"Segura123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Verificar con formato inválido → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test(\"detalle codigo\", () => { const j = pm.response.json(); pm.expect(j.detalles).to.have.property(\"codigo\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/verificar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroControl\": \"24131085\",\n  \"codigo\": \"12\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Verificar código incorrecto → 400",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('codigoMalo', pm.collectionVariables.get('codigo') === '000000' ? '111111' : '000000');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('codigo CODIGO_INCORRECTO', () => pm.expect(pm.response.json().codigo).to.eql('CODIGO_INCORRECTO'));",
+                  "pm.test(\"intentos restantes\", () => { const j = pm.response.json(); pm.expect(j.detalles.intentosRestantes).to.eql(4); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/verificar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroControl\": \"24131085\",\n  \"codigo\": \"{{codigoMalo}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Verificar código correcto → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/verificar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroControl\": \"24131085\",\n  \"codigo\": \"{{codigo}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Verificar otra vez → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+                  "pm.test('codigo YA_VERIFICADO', () => pm.expect(pm.response.json().codigo).to.eql('YA_VERIFICADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/verificar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroControl\": \"24131085\",\n  \"codigo\": \"{{codigo}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Registro de cuenta ya verificada → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+                  "pm.test('codigo YA_REGISTRADO', () => pm.expect(pm.response.json().codigo).to.eql('YA_REGISTRADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/registro",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroControl\": \"24131085\",\n  \"password\": \"Segura123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Reenviar a cuenta verificada → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+                  "pm.test('codigo YA_VERIFICADO', () => pm.expect(pm.response.json().codigo).to.eql('YA_VERIFICADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/reenviar-codigo",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroControl\": \"24131085\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Reenviar sin cuenta → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('codigo USUARIO_NO_ENCONTRADO', () => pm.expect(pm.response.json().codigo).to.eql('USUARIO_NO_ENCONTRADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/reenviar-codigo",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroControl\": \"21131971\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login del nuevo usuario → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('tokenNuevo', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroControl\": \"24131085\",\n  \"password\": \"Segura123\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Objetos: listado, filtros y paginación",
+      "item": [
+        {
+          "name": "Listar → 200 (oculta cerrados)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"forma paginada\", () => { const j = pm.response.json(); pm.expect(j).to.have.all.keys('data', 'total', 'page', 'pages'); pm.expect(j.data).to.be.an('array'); });",
+                  "pm.test(\"10 de 12 (sin cerrados)\", () => { const j = pm.response.json(); pm.expect(j.total).to.eql(10); j.data.forEach((o) => pm.expect(o.estatus).to.not.eql('cerrado')); });",
+                  "pm.test(\"sin datos de contacto\", () => { const j = pm.response.json(); j.data.forEach((o) => { pm.expect(o).to.not.have.property('telefonoContacto'); pm.expect(o).to.not.have.property('reclamadoPor'); }); });",
+                  "pm.test(\"más recientes primero\", () => { const j = pm.response.json(); const f = j.data.map((o) => Date.parse(o.createdAt)); f.forEach((v, i) => i && pm.expect(f[i - 1]).to.be.at.least(v)); pm.expect(j.data[0].nombre).to.eql('Credencial ITL'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/objetos"
+          }
+        },
+        {
+          "name": "Filtro estatus=cerrado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"2 cerrados\", () => { const j = pm.response.json(); pm.expect(j.total).to.eql(2); j.data.forEach((o) => pm.expect(o.estatus).to.eql('cerrado')); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/objetos?estatus=cerrado"
+          }
+        },
+        {
+          "name": "Filtro tipo=perdido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"solo perdidos\", () => { const j = pm.response.json(); pm.expect(j.total).to.be.above(0); j.data.forEach((o) => pm.expect(o.tipo).to.eql('perdido')); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/objetos?tipo=perdido"
+          }
+        },
+        {
+          "name": "Filtro categoria=electronica",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"solo electrónica\", () => { const j = pm.response.json(); pm.expect(j.total).to.be.above(0); j.data.forEach((o) => pm.expect(o.categoria).to.eql('electronica')); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/objetos?categoria=electronica"
+          }
+        },
+        {
+          "name": "Filtros combinados",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"cumplen los tres\", () => { const j = pm.response.json(); pm.expect(j.total).to.eql(1); j.data.forEach((o) => { pm.expect(o.tipo).to.eql('encontrado'); pm.expect(o.categoria).to.eql('electronica'); pm.expect(o.estatus).to.eql('cerrado'); }); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/objetos?tipo=encontrado&categoria=electronica&estatus=cerrado"
+          }
+        },
+        {
+          "name": "Filtro inválido → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('codigo VALIDACION', () => pm.expect(pm.response.json().codigo).to.eql('VALIDACION'));",
+                  "pm.test(\"detalle por filtro\", () => { const j = pm.response.json(); pm.expect(j.detalles).to.have.all.keys('tipo', 'categoria'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/objetos?tipo=robado&categoria=xyz"
+          }
+        },
+        {
+          "name": "Paginación limit=4 page=2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"página 2 de 3\", () => { const j = pm.response.json(); pm.expect(j.data.length).to.eql(4); pm.expect(j.page).to.eql(2); pm.expect(j.pages).to.eql(3); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/objetos?limit=4&page=2"
+          }
+        },
+        {
+          "name": "Paginación fuera de límites se ajusta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"page 1, máx. 50\", () => { const j = pm.response.json(); pm.expect(j.page).to.eql(1); pm.expect(j.data.length).to.eql(10); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/objetos?limit=999&page=-3"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Objetos: crear",
+      "item": [
+        {
+          "name": "Crear sin token → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+                  "pm.test('codigo SIN_SESION', () => pm.expect(pm.response.json().codigo).to.eql('SIN_SESION'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Crear con token inválido → 401",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('tokenBasura', 'no.es.un.token');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+                  "pm.test('codigo TOKEN_INVALIDO', () => pm.expect(pm.response.json().codigo).to.eql('TOKEN_INVALIDO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenBasura}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Crear con token vencido → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+                  "pm.test('codigo TOKEN_EXPIRADO', () => pm.expect(pm.response.json().codigo).to.eql('TOKEN_EXPIRADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenVencido}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Crear sin datos → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('codigo VALIDACION', () => pm.expect(pm.response.json().codigo).to.eql('VALIDACION'));",
+                  "pm.test(\"todos los obligatorios\", () => { const j = pm.response.json(); pm.expect(j.detalles).to.include.all.keys('nombre', 'descripcion', 'tipo', 'categoria', 'lugar', 'fecha'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNuevo}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Crear con datos inválidos → 400",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('manana', new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test(\"error en cada campo\", () => { const j = pm.response.json(); pm.expect(j.detalles).to.include.all.keys('nombre', 'descripcion', 'tipo', 'categoria', 'lugar', 'fecha', 'imagenUrl', 'telefonoContacto'); });",
+                  "pm.test(\"mensajes\", () => { const j = pm.response.json(); pm.expect(j.detalles.nombre).to.eql('Debe tener al menos 3 caracteres.'); pm.expect(j.detalles.fecha).to.eql('La fecha no puede ser futura.'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNuevo}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"ab\",\n  \"descripcion\": \"corta\",\n  \"tipo\": \"robado\",\n  \"categoria\": \"x\",\n  \"lugar\": \"y\",\n  \"fecha\": \"{{manana}}\",\n  \"imagenUrl\": \"ftp://x\",\n  \"telefonoContacto\": \"123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Crear → 201",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('hoy', new Date().toISOString().slice(0, 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test(\"ignora estatus y reportadoPor del body\", () => { const j = pm.response.json(); pm.expect(j.estatus).to.eql('activo'); pm.expect(j.reportadoPor.numeroControl).to.eql('24131085'); });",
+                  "pm.test(\"recorta espacios y vacía URL\", () => { const j = pm.response.json(); pm.expect(j.nombre).to.eql('Gorra de los Algodoneros'); pm.expect(j).to.not.have.property('imagenUrl'); });",
+                  "pm.collectionVariables.set('objetoId', pm.response.json()._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNuevo}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"  Gorra de los Algodoneros  \",\n  \"descripcion\": \"Gorra verde, la dejé en la banca junto a la cafetería.\",\n  \"tipo\": \"perdido\",\n  \"categoria\": \"ropa_accesorios\",\n  \"lugar\": \"cafeteria\",\n  \"fecha\": \"{{hoy}}\",\n  \"imagenUrl\": \"\",\n  \"telefonoContacto\": \"8710000000\",\n  \"estatus\": \"cerrado\",\n  \"reportadoPor\": \"{{demoId}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Listado muestra el nuevo primero",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"11 y el nuevo arriba\", () => { const j = pm.response.json(); pm.expect(j.total).to.eql(11); pm.expect(j.data[0]._id).to.eql(pm.collectionVariables.get('objetoId')); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/objetos"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Objetos: detalle y mis reportes",
+      "item": [
+        {
+          "name": "Detalle sin sesión → sin contacto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"contacto null\", () => { const j = pm.response.json(); pm.expect(j.contacto).to.eql(null); pm.expect(j).to.not.have.property('telefonoContacto'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/objetos/{{objetoId}}"
+          }
+        },
+        {
+          "name": "Detalle con sesión → con contacto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"correo y teléfono\", () => { const j = pm.response.json(); pm.expect(j.contacto.correo).to.eql('alu.24131085@correo.itlalaguna.edu.mx'); pm.expect(j.contacto.telefono).to.eql('8710000000'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenDemo}}"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos/{{objetoId}}"
+          }
+        },
+        {
+          "name": "Detalle con token vencido → como anónimo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"contacto null\", () => { const j = pm.response.json(); pm.expect(j.contacto).to.eql(null); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenVencido}}"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos/{{objetoId}}"
+          }
+        },
+        {
+          "name": "Detalle con ID inválido → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('codigo ID_INVALIDO', () => pm.expect(pm.response.json().codigo).to.eql('ID_INVALIDO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/objetos/abc"
+          }
+        },
+        {
+          "name": "Detalle inexistente → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('codigo NO_ENCONTRADO', () => pm.expect(pm.response.json().codigo).to.eql('NO_ENCONTRADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/objetos/aaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        {
+          "name": "Mis reportes → solo los propios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"1 propio\", () => { const j = pm.response.json(); pm.expect(j.total).to.eql(1); pm.expect(j.data[0]._id).to.eql(pm.collectionVariables.get('objetoId')); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNuevo}}"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos/mios"
+          }
+        },
+        {
+          "name": "Mis reportes del demo incluyen cerrados",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"hay cerrados\", () => { const j = pm.response.json(); pm.expect(j.data.some((o) => o.estatus === 'cerrado')).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenDemo}}"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos/mios"
+          }
+        },
+        {
+          "name": "Mis reportes sin token → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+                  "pm.test('codigo SIN_SESION', () => pm.expect(pm.response.json().codigo).to.eql('SIN_SESION'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/objetos/mios"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Objetos: editar (admin)",
+      "item": [
+        {
+          "name": "PUT como usuario → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('codigo SOLO_ADMIN', () => pm.expect(pm.response.json().codigo).to.eql('SOLO_ADMIN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNuevo}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos/{{objetoId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Hack\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PUT con rol falsificado en el token → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('codigo SOLO_ADMIN', () => pm.expect(pm.response.json().codigo).to.eql('SOLO_ADMIN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenRolFalso}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos/{{objetoId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Hack\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PUT admin → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"cambia nombre y borra teléfono\", () => { const j = pm.response.json(); pm.expect(j.nombre).to.eql('Gorra verde Algodoneros'); pm.expect(j).to.not.have.property('telefonoContacto'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos/{{objetoId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Gorra verde Algodoneros\",\n  \"telefonoContacto\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PUT con estatus inválido → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('codigo VALIDACION', () => pm.expect(pm.response.json().codigo).to.eql('VALIDACION'));",
+                  "pm.test(\"detalle estatus\", () => { const j = pm.response.json(); pm.expect(j.detalles).to.have.property('estatus'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos/{{objetoId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estatus\": \"perdido\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PUT estatus activo → sin datos de cierre",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"sigue activo sin cierre\", () => { const j = pm.response.json(); pm.expect(j.estatus).to.eql('activo'); pm.expect(j).to.not.have.property('cerradoPor'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos/{{objetoId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estatus\": \"activo\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PUT inexistente → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('codigo NO_ENCONTRADO', () => pm.expect(pm.response.json().codigo).to.eql('NO_ENCONTRADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos/bbbbbbbbbbbbbbbbbbbbbbbb",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"x\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Objetos: reclamar",
+      "item": [
+        {
+          "name": "Reclamar sin sesión → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/objetos/{{objetoId}}/reclamar"
+          }
+        },
+        {
+          "name": "Reclamar el propio → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('codigo RECLAMO_PROPIO', () => pm.expect(pm.response.json().codigo).to.eql('RECLAMO_PROPIO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNuevo}}"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos/{{objetoId}}/reclamar"
+          }
+        },
+        {
+          "name": "Reclamar → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"reclamado por demo\", () => { const j = pm.response.json(); pm.expect(j.estatus).to.eql('reclamado'); pm.expect(j.reclamadoPor._id).to.eql(pm.collectionVariables.get('demoId')); pm.expect(j.fechaReclamo).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenDemo}}"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos/{{objetoId}}/reclamar"
+          }
+        },
+        {
+          "name": "Reclamar otra vez → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+                  "pm.test('codigo NO_RECLAMABLE', () => pm.expect(pm.response.json().codigo).to.eql('NO_RECLAMABLE'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenDemo}}"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos/{{objetoId}}/reclamar"
+          }
+        },
+        {
+          "name": "Panel admin ve quién reclamó",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"reclamadoPor poblado\", () => { const j = pm.response.json(); const o = j.data.find((x) => x._id === pm.collectionVariables.get('objetoId')); pm.expect(o.reclamadoPor.nombre).to.eql('Alumno Demo'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos?estatus=reclamado"
+          }
+        },
+        {
+          "name": "Usuario normal no ve quién reclamó",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"sin reclamadoPor\", () => { const j = pm.response.json(); j.data.forEach((o) => pm.expect(o).to.not.have.property('reclamadoPor')); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenDemo}}"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos?estatus=reclamado"
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Objetos: cerrar caso (admin)",
+      "item": [
+        {
+          "name": "Cerrar como usuario → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('codigo SOLO_ADMIN', () => pm.expect(pm.response.json().codigo).to.eql('SOLO_ADMIN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenDemo}}"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos/{{objetoId}}/cerrar"
+          }
+        },
+        {
+          "name": "Cerrar → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"cerrado con datos de cierre\", () => { const j = pm.response.json(); pm.expect(j.estatus).to.eql('cerrado'); pm.expect(j.cerradoPor.nombre).to.be.a('string'); pm.expect(j.fechaCierre).to.be.a('string'); pm.expect(j.reclamadoPor.nombre).to.eql('Alumno Demo'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos/{{objetoId}}/cerrar"
+          }
+        },
+        {
+          "name": "Cerrar otra vez → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+                  "pm.test('codigo NO_CERRABLE', () => pm.expect(pm.response.json().codigo).to.eql('NO_CERRABLE'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos/{{objetoId}}/cerrar"
+          }
+        },
+        {
+          "name": "Reclamar un cerrado → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+                  "pm.test('codigo NO_RECLAMABLE', () => pm.expect(pm.response.json().codigo).to.eql('NO_RECLAMABLE'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos/{{objetoId}}/reclamar"
+          }
+        },
+        {
+          "name": "El cerrado sale del listado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"vuelve a 10\", () => { const j = pm.response.json(); pm.expect(j.total).to.eql(10); pm.expect(j.data.some((o) => o._id === pm.collectionVariables.get('objetoId'))).to.eql(false); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/objetos"
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Objetos: eliminar (admin)",
+      "item": [
+        {
+          "name": "Eliminar sin sesión → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+                  "pm.test('codigo SIN_SESION', () => pm.expect(pm.response.json().codigo).to.eql('SIN_SESION'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/objetos/{{objetoId}}"
+          }
+        },
+        {
+          "name": "Eliminar como usuario → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('codigo SOLO_ADMIN', () => pm.expect(pm.response.json().codigo).to.eql('SOLO_ADMIN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenDemo}}"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos/{{objetoId}}"
+          }
+        },
+        {
+          "name": "Eliminar → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"ok\", () => { const j = pm.response.json(); pm.expect(j.ok).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos/{{objetoId}}"
+          }
+        },
+        {
+          "name": "Eliminar otra vez → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('codigo NO_ENCONTRADO', () => pm.expect(pm.response.json().codigo).to.eql('NO_ENCONTRADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos/{{objetoId}}"
+          }
+        },
+        {
+          "name": "Listado actualizado tras eliminar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"quedan 2 cerrados\", () => { const j = pm.response.json(); pm.expect(j.total).to.eql(2); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/objetos?estatus=cerrado"
+          }
+        }
+      ]
+    }
+  ]
+}
