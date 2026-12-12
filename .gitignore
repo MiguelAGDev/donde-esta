@@ -32,3 +32,7 @@ npm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+
+# Fotos locales: originales y las que sirve la app (no se suben a Git)
+/fotos/
+frontend/public/fotos/

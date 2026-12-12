@@ -36,7 +36,8 @@ export const ROLES = ['usuario', 'admin'];
 export const REGEX = {
   numeroControl: /^\d{2}13\d{4}$/,
   telefono: /^\d{10}$/,
-  url: /^https?:\/\/[^\s]+$/i,
+  // Foto: enlace https://… o una foto servida por la propia app (/fotos/archivo.jpg).
+  url: /^(https?:\/\/[^\s]+|\/fotos\/[\w-]+\.(jpe?g|png|webp))$/i,
   password: /^(?=.*[A-Za-z])(?=.*\d).{8,}$/,
   codigo: /^\d{6}$/,
   objectId: /^[a-f\d]{24}$/i,
