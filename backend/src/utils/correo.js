@@ -38,6 +38,8 @@ function html(nombre, codigo, minutos) {
 export async function enviarCodigo({ para, nombre, codigo }) {
   const minutos = VERIFICACION.minutosVigencia;
 
+  if (env.esTest) return; // en pruebas no se manda nada
+
   if (!env.smtpConfigurado) {
     if (env.esProduccion) {
       throw new Error('SMTP no configurado en producción (SMTP_USER / SMTP_PASS).');

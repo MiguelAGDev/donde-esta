@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import env from '../config/env.js';
 import Usuario from '../models/Usuario.js';
 import Alumno from '../models/Alumno.js';
 import { ApiError, errores } from '../utils/ApiError.js';
@@ -80,6 +81,7 @@ export async function registro(req, res) {
     numeroControl: usuario.numeroControl,
     nombre: usuario.nombre,
     correo: usuario.correo,
+    ...(env.esTest && { codigoPrueba: codigo }),
   });
 }
 
@@ -140,7 +142,7 @@ export async function reenviarCodigo(req, res) {
   await usuario.save();
   await mandarCodigo(usuario, codigo);
 
-  res.json({ mensaje: M.reenvioOk, correo: usuario.correo });
+  res.json({ mensaje: M.reenvioOk, correo: usuario.correo, ...(env.esTest && { codigoPrueba: codigo }) });
 }
 
 // POST /api/auth/login  { numeroControl, password }  (alumno o ADMIN01)

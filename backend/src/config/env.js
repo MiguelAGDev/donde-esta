@@ -45,6 +45,9 @@ const env = {
 };
 
 env.esProduccion = env.nodeEnv === 'production';
+// Solo "npm test" usa NODE_ENV=test: no se envían correos y el código de verificación
+// viaja en la respuesta (codigoPrueba) para poder probar el registro de punta a punta.
+env.esTest = env.nodeEnv === 'test';
 env.smtpConfigurado = Boolean(env.smtp.user && env.smtp.pass);
 
 if (env.esProduccion && env.jwtSecret.length < 32) {
