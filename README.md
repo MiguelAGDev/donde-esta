@@ -8,7 +8,7 @@
 |---|---|
 | Base de datos | MongoDB local + Mongoose |
 | API | Node.js 22+ · Express 5 (ESM) |
-| Frontend | React + Vite + React Router *(en desarrollo)* |
+| Frontend | React 19 · Vite · React Router · Tailwind CSS 4 · Motion · lucide-react |
 | Auth | Registro por número de control con verificación por correo, bcrypt, JWT, roles `usuario` / `admin` |
 | Producción | OCI (Rocky Linux) · MongoDB · PM2 · Nginx |
 
@@ -32,8 +32,17 @@ donde-esta/
 │   ├── .env.example
 │   └── package.json
 ├── frontend/
-│   ├── src/labels/es.json (todos los textos de la plataforma)
-│   └── .env.example
+│   ├── src/
+│   │   ├── main.jsx · router.jsx · Raiz.jsx
+│   │   ├── components/    (layout, ui, objetos, RutaProtegida)
+│   │   ├── context/       (sesión, toasts, tema claro/oscuro)
+│   │   ├── hooks/
+│   │   ├── labels/es.json (todos los textos de la plataforma)
+│   │   ├── pages/         (Inicio, Objetos, Detalle, alta/edición, Mis reportes, Panel admin, login…)
+│   │   ├── services/api.js (única puerta a la API)
+│   │   └── utils/
+│   ├── .env.example
+│   └── package.json
 ├── docs/donde-esta.postman_collection.json
 └── README.md
 ```
@@ -94,7 +103,44 @@ En modo test la API no envía correos: devuelve el código de verificación en `
 
 ### Frontend
 
-*Pendiente.*
+Con la API corriendo (`npm run dev` en `backend/`):
+
+```bash
+cd frontend
+cp .env.example .env        # VITE_API_URL=http://localhost:3000/api
+npm install
+npm run dev                 # http://localhost:5173
+```
+
+| Script | Qué hace |
+|---|---|
+| `npm run dev` | Servidor de desarrollo de Vite en el puerto 5173 |
+| `npm run build` | Compila a `frontend/dist/` (lo que se sube a Nginx) |
+| `npm run preview` | Sirve la compilación para revisarla |
+| `npm run lint` | ESLint |
+
+**Páginas**
+
+| Ruta | Página | Acceso |
+|---|---|---|
+| `/` | Inicio | Público |
+| `/objetos` | Listado con filtros (tipo, estatus, categoría) y paginación 6 / 12 / 24 en la URL | Público |
+| `/objetos/:id` | Detalle; contacto, «Es mío» / «Lo tengo» e historial con sesión | Público |
+| `/objetos/nuevo` | Reportar objeto | Con sesión |
+| `/mis-reportes` | Reportes propios | Con sesión |
+| `/objetos/:id/editar` | Editar reporte (incluye estatus) | Admin |
+| `/admin` | Panel admin: casos reclamados y «Cerrar caso» | Admin |
+| `/login` · `/registro` · `/verificar` | Sesión, registro por número de control y código de 6 dígitos | Público |
+| `*` | 404 | Público |
+
+**Reglas del frontend**
+
+- Ningún componente usa `fetch` directo: todo pasa por [`src/services/api.js`](frontend/src/services/api.js), que agrega `Authorization: Bearer …` cuando hay sesión.
+- Ningún texto visible está escrito en el JSX: todo sale de [`src/labels/es.json`](frontend/src/labels/es.json).
+- La sesión se guarda en `localStorage` y se cierra sola al vencer el JWT (2 h) o si la API responde `TOKEN_EXPIRADO` / `TOKEN_INVALIDO`.
+- Editar, Cerrar caso y Eliminar solo se muestran al admin (la API también lo valida).
+- Validación en cliente con las mismas reglas que la API; los errores de validación del servidor se marcan en su campo.
+- Diseño azul / blanco / dorado, responsive, modo oscuro, skeletons, toasts y modales animados.
 
 ---
 
