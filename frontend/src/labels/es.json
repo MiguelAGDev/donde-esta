@@ -1,0 +1,378 @@
+{
+  "app": {
+    "nombre": "¿Dónde está?",
+    "slug": "donde-esta",
+    "eslogan": "Lo que se pierde en el Tec Laguna, aquí aparece.",
+    "descripcion": "Objetos perdidos y encontrados del Instituto Tecnológico de La Laguna.",
+    "tituloPestana": "{pagina} · ¿Dónde está?"
+  },
+
+  "nav": {
+    "inicio": "Inicio",
+    "objetos": "Objetos",
+    "reportar": "Reportar",
+    "misReportes": "Mis reportes",
+    "panelAdmin": "Panel admin",
+    "iniciarSesion": "Iniciar sesión",
+    "registrarse": "Crear cuenta",
+    "cerrarSesion": "Cerrar sesión",
+    "abrirMenu": "Abrir menú",
+    "cerrarMenu": "Cerrar menú",
+    "saludo": "Hola, {nombre}",
+    "etiquetaAdmin": "Admin"
+  },
+
+  "tema": {
+    "claro": "Modo claro",
+    "oscuro": "Modo oscuro",
+    "cambiar": "Cambiar tema"
+  },
+
+  "footer": {
+    "aviso": "Proyecto escolar · no oficial del Tec Laguna",
+    "materia": "Desarrollo Web FullStack I · ITL · Proyecto #17",
+    "derechos": "© {anio} ¿Dónde está?"
+  },
+
+  "comun": {
+    "cargando": "Cargando…",
+    "guardar": "Guardar",
+    "guardando": "Guardando…",
+    "cancelar": "Cancelar",
+    "confirmar": "Confirmar",
+    "volver": "Volver",
+    "reintentar": "Reintentar",
+    "verDetalle": "Ver detalle",
+    "cerrar": "Cerrar",
+    "enviar": "Enviar",
+    "enviando": "Enviando…",
+    "si": "Sí",
+    "no": "No",
+    "opcional": "(opcional)",
+    "seleccionar": "Selecciona una opción",
+    "todos": "Todos",
+    "sinDato": "—"
+  },
+
+  "inicio": {
+    "heroPregunta": "¿Dónde está?",
+    "heroTexto": "¿Perdiste tu credencial, tu termo o tu calculadora en el Tec? ¿Encontraste algo que no es tuyo? Repórtalo aquí y ayúdalo a volver con su dueño.",
+    "ctaBuscar": "Buscar objetos",
+    "ctaReportar": "Reportar un objeto",
+    "comoFuncionaTitulo": "¿Cómo funciona?",
+    "paso1Titulo": "Reporta",
+    "paso1Texto": "Publica lo que perdiste o lo que encontraste en el campus.",
+    "paso2Titulo": "Reclama",
+    "paso2Texto": "¿Ves algo tuyo? Pulsa «Es mío». ¿Tienes lo que alguien busca? Pulsa «Lo tengo».",
+    "paso3Titulo": "Recupera",
+    "paso3Texto": "El admin verifica en persona, entrega el objeto y cierra el caso."
+  },
+
+  "objetos": {
+    "titulo": "Objetos perdidos y encontrados",
+    "subtitulo": "Filtra por tipo, estatus o categoría.",
+    "cargando": "Buscando objetos…",
+    "errorTitulo": "No pudimos cargar los objetos",
+    "errorTexto": "Revisa tu conexión e inténtalo de nuevo.",
+    "vacioTitulo": "No hay objetos con esos filtros",
+    "vacioTexto": "Prueba con otros filtros o reporta uno nuevo.",
+    "vacioSinReportes": "Todavía no hay reportes. ¡Sé el primero!",
+    "resultados": "{total} objetos",
+    "resultadoUno": "1 objeto",
+    "nuevoReporte": "Reportar objeto"
+  },
+
+  "filtros": {
+    "titulo": "Filtros",
+    "tipo": "Tipo",
+    "estatus": "Estatus",
+    "categoria": "Categoría",
+    "estatusPorDefecto": "Activos y reclamados",
+    "limpiar": "Limpiar filtros"
+  },
+
+  "paginacion": {
+    "anterior": "Anterior",
+    "siguiente": "Siguiente",
+    "pagina": "Página {page} de {pages}",
+    "porPagina": "Por página",
+    "mostrando": "Mostrando {desde}–{hasta} de {total}"
+  },
+
+  "tarjeta": {
+    "fechaPerdido": "Se perdió el {fecha}",
+    "fechaEncontrado": "Se encontró el {fecha}",
+    "enLugar": "en {lugar}",
+    "sinImagen": "Sin foto"
+  },
+
+  "detalle": {
+    "cargando": "Cargando reporte…",
+    "noExisteTitulo": "Este reporte no existe",
+    "noExisteTexto": "Puede que lo hayan eliminado o que el enlace esté mal.",
+    "volverListado": "Volver al listado",
+    "descripcion": "Descripción",
+    "tipo": "Tipo",
+    "categoria": "Categoría",
+    "lugar": "Lugar",
+    "fecha": "Fecha",
+    "estatus": "Estatus",
+    "reportadoPor": "Reportado por",
+    "publicado": "Publicado el {fecha}",
+    "reclamadoPor": "Reclamado por {nombre} el {fecha}",
+    "cerradoPor": "Cerrado por {nombre} el {fecha}",
+    "esTuReporte": "Es tu reporte",
+    "contactoTitulo": "Contacto",
+    "contactoCorreo": "Correo",
+    "contactoTelefono": "Teléfono / WhatsApp",
+    "contactoBloqueado": "Inicia sesión para ver los datos de contacto.",
+    "contactoBloqueadoCta": "Iniciar sesión"
+  },
+
+  "acciones": {
+    "esMio": "Es mío",
+    "loTengo": "Lo tengo",
+    "reclamando": "Enviando…",
+    "editar": "Editar",
+    "cerrarCaso": "Cerrar caso",
+    "cerrando": "Cerrando…",
+    "eliminar": "Eliminar",
+    "eliminando": "Eliminando…"
+  },
+
+  "modales": {
+    "eliminarTitulo": "¿Eliminar este reporte?",
+    "eliminarTexto": "Se borrará «{nombre}» de forma permanente. Esta acción no se puede deshacer.",
+    "eliminarConfirmar": "Sí, eliminar",
+    "cerrarTitulo": "¿Cerrar este caso?",
+    "cerrarTexto": "Confirma que «{nombre}» ya volvió con su dueño. El caso dejará de aparecer en el listado.",
+    "cerrarConfirmar": "Sí, cerrar caso"
+  },
+
+  "formulario": {
+    "tituloAlta": "Reportar un objeto",
+    "subtituloAlta": "Cuéntanos qué perdiste o qué encontraste.",
+    "tituloEditar": "Editar reporte",
+    "subtituloEditar": "Corrige los datos del reporte.",
+    "botonCrear": "Publicar reporte",
+    "botonGuardar": "Guardar cambios",
+    "contadorCaracteres": "{actual}/{max}",
+    "vistaPrevia": "Vista previa",
+    "imagenNoCarga": "No se pudo cargar la imagen",
+    "campos": {
+      "tipo": {
+        "label": "¿Qué quieres reportar?"
+      },
+      "nombre": {
+        "label": "Nombre del objeto",
+        "placeholder": "Ej. Credencial ITL, termo azul, calculadora Casio"
+      },
+      "descripcion": {
+        "label": "Descripción",
+        "placeholder": "Color, marca, stickers, señas particulares…",
+        "ayuda": "Entre 10 y 500 caracteres."
+      },
+      "categoria": {
+        "label": "Categoría"
+      },
+      "lugar": {
+        "label": "Lugar",
+        "ayuda": "¿Dónde se perdió o dónde lo encontraste?"
+      },
+      "fecha": {
+        "label": "Fecha",
+        "ayudaPerdido": "¿Qué día lo perdiste?",
+        "ayudaEncontrado": "¿Qué día lo encontraste?"
+      },
+      "imagenUrl": {
+        "label": "Foto (URL)",
+        "placeholder": "https://…",
+        "ayuda": "Pega el enlace de una imagen."
+      },
+      "telefonoContacto": {
+        "label": "Teléfono / WhatsApp",
+        "placeholder": "8711234567",
+        "ayuda": "10 dígitos. Tu correo institucional siempre se muestra como contacto."
+      },
+      "estatus": {
+        "label": "Estatus"
+      }
+    }
+  },
+
+  "validacion": {
+    "requerido": "Este campo es obligatorio.",
+    "minCaracteres": "Debe tener al menos {min} caracteres.",
+    "maxCaracteres": "Debe tener máximo {max} caracteres.",
+    "opcionInvalida": "Selecciona una opción válida.",
+    "fechaInvalida": "Escribe una fecha válida.",
+    "fechaFutura": "La fecha no puede ser futura.",
+    "urlInvalida": "Escribe una URL válida (https://…).",
+    "telefonoInvalido": "El teléfono debe tener 10 dígitos.",
+    "numeroControlInvalido": "El número de control tiene 8 dígitos (ej. 21130456).",
+    "passwordDebil": "Mínimo 8 caracteres, con al menos una letra y un número.",
+    "passwordNoCoincide": "Las contraseñas no coinciden.",
+    "codigoInvalido": "El código tiene 6 dígitos.",
+    "revisaCampos": "Revisa los campos marcados."
+  },
+
+  "auth": {
+    "login": {
+      "titulo": "Iniciar sesión",
+      "subtitulo": "Entra con tu número de control.",
+      "numeroControl": "Número de control",
+      "numeroControlPlaceholder": "21130456",
+      "password": "Contraseña",
+      "boton": "Entrar",
+      "entrando": "Entrando…",
+      "sinCuenta": "¿No tienes cuenta?",
+      "irRegistro": "Crea una",
+      "noVerificado": "Tu cuenta aún no está verificada.",
+      "irVerificar": "Verificar ahora"
+    },
+    "registro": {
+      "titulo": "Crear cuenta",
+      "subtitulo": "Usa tu número de control del Tec. Te enviaremos un código a tu correo institucional.",
+      "numeroControl": "Número de control",
+      "numeroControlPlaceholder": "21130456",
+      "correoDestino": "El código llegará a {correo}",
+      "password": "Crea una contraseña",
+      "passwordAyuda": "Mínimo 8 caracteres, con letra y número. No es tu contraseña del SII.",
+      "confirmarPassword": "Confirma la contraseña",
+      "boton": "Crear cuenta",
+      "creando": "Creando cuenta…",
+      "conCuenta": "¿Ya tienes cuenta?",
+      "irLogin": "Inicia sesión"
+    },
+    "verificar": {
+      "titulo": "Verifica tu correo",
+      "bienvenida": "¡Hola, {nombre}!",
+      "subtitulo": "Enviamos un código de 6 dígitos a {correo}.",
+      "numeroControl": "Número de control",
+      "codigo": "Código de verificación",
+      "codigoPlaceholder": "123456",
+      "boton": "Verificar",
+      "verificando": "Verificando…",
+      "reenviar": "Reenviar código",
+      "reenviarEn": "Reenviar en {segundos} s",
+      "vence": "El código vence en 15 minutos.",
+      "revisaSpam": "¿No llega? Revisa tu carpeta de spam o correo no deseado."
+    }
+  },
+
+  "misReportes": {
+    "titulo": "Mis reportes",
+    "subtitulo": "Los objetos que has reportado.",
+    "cargando": "Cargando tus reportes…",
+    "errorTitulo": "No pudimos cargar tus reportes",
+    "vacioTitulo": "Aún no has reportado nada",
+    "vacioTexto": "Si perdiste o encontraste algo, repórtalo aquí."
+  },
+
+  "admin": {
+    "titulo": "Panel admin",
+    "subtitulo": "Casos reclamados pendientes de cerrar.",
+    "pendientes": "{total} pendientes",
+    "cargando": "Cargando casos…",
+    "errorTitulo": "No pudimos cargar los casos",
+    "vacioTitulo": "No hay casos pendientes",
+    "vacioTexto": "Todo está al día.",
+    "verCerrados": "Ver casos cerrados",
+    "columnas": {
+      "objeto": "Objeto",
+      "tipo": "Tipo",
+      "reclamadoPor": "Reclamado por",
+      "fechaReclamo": "Fecha de reclamo",
+      "acciones": "Acciones"
+    }
+  },
+
+  "noEncontrado": {
+    "codigo": "404",
+    "titulo": "¿Dónde está esta página?",
+    "texto": "Buscamos en todo el campus y no apareció.",
+    "boton": "Volver al inicio"
+  },
+
+  "toasts": {
+    "reporteCreado": "Reporte publicado",
+    "reporteActualizado": "Cambios guardados",
+    "reporteEliminado": "Reporte eliminado",
+    "casoCerrado": "Caso cerrado",
+    "reclamadoMio": "Listo: marcamos el objeto como tuyo. Acude con el admin para recogerlo.",
+    "reclamadoTengo": "Listo: avisamos que lo tienes. Llévalo con el admin para entregarlo.",
+    "bienvenida": "¡Bienvenido, {nombre}!",
+    "sesionCerrada": "Sesión cerrada",
+    "sesionExpirada": "Tu sesión expiró. Inicia sesión de nuevo.",
+    "cuentaCreada": "Cuenta creada. Revisa tu correo institucional.",
+    "cuentaVerificada": "¡Cuenta verificada! Ya puedes iniciar sesión.",
+    "codigoReenviado": "Te enviamos un código nuevo."
+  },
+
+  "errores": {
+    "generico": "Algo salió mal. Inténtalo de nuevo.",
+    "red": "No hay conexión con el servidor.",
+    "http": {
+      "400": "Datos inválidos.",
+      "401": "Necesitas iniciar sesión.",
+      "403": "No tienes permiso para hacer esto.",
+      "404": "No encontramos lo que buscas.",
+      "409": "Ese registro ya existe.",
+      "429": "Demasiados intentos. Espera un momento.",
+      "500": "Error del servidor. Inténtalo más tarde."
+    },
+    "codigos": {
+      "CREDENCIALES_INVALIDAS": "Número de control o contraseña incorrectos.",
+      "NO_VERIFICADO": "Verifica tu correo antes de entrar.",
+      "NO_EN_PADRON": "Ese número de control no está en el padrón del Tec.",
+      "YA_REGISTRADO": "Ese número de control ya tiene cuenta.",
+      "CODIGO_INCORRECTO": "Código incorrecto.",
+      "CODIGO_VENCIDO": "El código venció. Pide uno nuevo.",
+      "RECLAMO_PROPIO": "No puedes reclamar tu propio reporte.",
+      "NO_RECLAMABLE": "Este objeto ya no está disponible para reclamar.",
+      "NO_CERRABLE": "Este caso ya está cerrado.",
+      "TOKEN_EXPIRADO": "Tu sesión expiró. Inicia sesión de nuevo.",
+      "SOLO_ADMIN": "Solo el admin puede hacer esto."
+    }
+  },
+
+  "catalogos": {
+    "tipo": {
+      "perdido": "Perdido",
+      "encontrado": "Encontrado"
+    },
+    "estatus": {
+      "activo": "Activo",
+      "reclamado": "Reclamado",
+      "cerrado": "Cerrado"
+    },
+    "categoria": {
+      "electronica": "Electrónica",
+      "credencial_documentos": "Credencial / Documentos",
+      "llaves": "Llaves",
+      "ropa_accesorios": "Ropa / Accesorios",
+      "utiles_escolares": "Útiles escolares",
+      "termos_botellas": "Termos / Botellas",
+      "mochilas_bolsas": "Mochilas / Bolsas",
+      "otro": "Otro"
+    },
+    "lugar": {
+      "biblioteca": "Biblioteca",
+      "cafeteria": "Cafetería",
+      "centro_computo": "Centro de Cómputo",
+      "laboratorios": "Laboratorios",
+      "canchas_gimnasio": "Canchas / Gimnasio",
+      "auditorio": "Auditorio",
+      "estacionamiento": "Estacionamiento",
+      "edificios_aulas": "Edificios de aulas",
+      "oficinas_administrativas": "Oficinas administrativas",
+      "otro": "Otro"
+    }
+  },
+
+  "accesibilidad": {
+    "saltarAlContenido": "Saltar al contenido",
+    "fotoDe": "Foto de {nombre}",
+    "cargandoContenido": "Cargando contenido"
+  }
+}
