@@ -13,7 +13,7 @@ export default function Logo() {
       >
         ?
       </motion.span>
-      <span className="text-lg font-extrabold tracking-tight text-azul-900 group-hover:text-azul-700 dark:text-white dark:group-hover:text-dorado-200">{L.app.nombre}</span>
+      <span className="text-lg font-extrabold tracking-tight text-white group-hover:text-dorado-200">{L.app.nombre}</span>
     </Link>
   );
 }

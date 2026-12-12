@@ -18,9 +18,7 @@ function enlaces({ autenticado, esAdmin }) {
 
 const claseEnlace = ({ isActive }) =>
   `relative inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition ${
-    isActive
-      ? 'text-azul-900 dark:text-dorado-300'
-      : 'text-slate-600 hover:bg-azul-50 hover:text-azul-900 dark:text-azul-100 dark:hover:bg-white/10 dark:hover:text-white'
+    isActive ? 'text-dorado-300' : 'text-azul-100 hover:bg-white/10 hover:text-white'
   }`;
 
 function BotonTema() {
@@ -29,7 +27,7 @@ function BotonTema() {
     <button
       type="button"
       onClick={alternar}
-      className="relative flex size-9 items-center justify-center overflow-hidden rounded-lg text-slate-600 transition hover:bg-azul-50 hover:text-azul-900 dark:text-azul-100 dark:hover:bg-white/10 dark:hover:text-dorado-300"
+      className="relative flex size-9 items-center justify-center overflow-hidden rounded-lg text-azul-100 transition hover:bg-white/10 hover:text-dorado-300"
       aria-label={L.tema.cambiar}
       title={oscuro ? L.tema.claro : L.tema.oscuro}
     >
@@ -70,7 +68,7 @@ export default function Navbar() {
   }, [abierto]);
 
   return (
-    <header className="sticky top-0 z-40 border-b-2 border-dorado-500 bg-white/95 text-azul-950 shadow-sm backdrop-blur dark:bg-azul-950/95 dark:text-white">
+    <header className="sticky top-0 z-40 border-b-2 border-dorado-500 bg-azul-900 text-white shadow-md dark:bg-azul-950">
       <nav className="contenedor flex h-16 items-center justify-between gap-4">
         <Logo />
 
@@ -85,7 +83,7 @@ export default function Navbar() {
                     {isActive && (
                       <motion.span
                         layoutId="subrayado-nav"
-                        className="absolute inset-x-3 -bottom-[13px] h-0.5 rounded-full bg-dorado-500"
+                        className="absolute inset-x-3 -bottom-[13px] h-0.5 rounded-full bg-dorado-400"
                       />
                     )}
                   </>
@@ -99,8 +97,8 @@ export default function Navbar() {
           <BotonTema />
           {autenticado ? (
             <>
-              <span className="flex items-center gap-2 rounded-lg bg-azul-50 px-3 py-1.5 text-sm text-azul-900 dark:bg-white/10 dark:text-white">
-                {esAdmin && <ShieldCheck className="size-4 text-dorado-600 dark:text-dorado-300" aria-hidden />}
+              <span className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5 text-sm">
+                {esAdmin && <ShieldCheck className="size-4 text-dorado-300" aria-hidden />}
                 <span className="max-w-40 truncate font-medium">{fmt(L.nav.saludo, { nombre: usuario.nombre.split(' ')[0] })}</span>
                 {esAdmin && (
                   <span className="rounded-full bg-dorado-500 px-2 py-0.5 text-[10px] font-bold uppercase text-azul-950">
@@ -108,14 +106,14 @@ export default function Navbar() {
                   </span>
                 )}
               </span>
-              <button type="button" onClick={() => cerrarSesion()} className="btn-fantasma">
+              <button type="button" onClick={() => cerrarSesion()} className="btn text-azul-100 hover:bg-white/10 hover:text-white">
                 <LogOut className="size-4" aria-hidden />
                 {L.nav.cerrarSesion}
               </button>
             </>
           ) : (
             <>
-              <Link to="/login" className="btn-fantasma">
+              <Link to="/login" className="btn text-azul-100 hover:bg-white/10 hover:text-white">
                 <LogIn className="size-4" aria-hidden />
                 {L.nav.iniciarSesion}
               </Link>
@@ -132,7 +130,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setAbierto((a) => !a)}
-            className="flex size-9 items-center justify-center rounded-lg text-slate-600 hover:bg-azul-50 dark:text-azul-100 dark:hover:bg-white/10"
+            className="flex size-9 items-center justify-center rounded-lg text-azul-100 hover:bg-white/10"
             aria-label={abierto ? L.nav.cerrarMenu : L.nav.abrirMenu}
             aria-expanded={abierto}
             aria-controls="menu-movil"
@@ -150,7 +148,7 @@ export default function Navbar() {
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="overflow-hidden border-t border-slate-200 md:hidden dark:border-white/10"
+            className="overflow-hidden border-t border-white/10 md:hidden"
           >
             <ul className="contenedor flex flex-col gap-1 py-3">
               {lista.map(({ to, texto, Icono, end }) => (
@@ -161,18 +159,18 @@ export default function Navbar() {
                   </NavLink>
                 </li>
               ))}
-              <li className="mt-2 border-t border-slate-200 pt-3 dark:border-white/10">
+              <li className="mt-2 border-t border-white/10 pt-3">
                 {autenticado ? (
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-sm text-slate-600 dark:text-azul-100">{fmt(L.nav.saludo, { nombre: usuario.nombre.split(' ')[0] })}</span>
-                    <button type="button" onClick={() => cerrarSesion()} className="btn-fantasma">
+                    <span className="truncate text-sm text-azul-100">{fmt(L.nav.saludo, { nombre: usuario.nombre.split(' ')[0] })}</span>
+                    <button type="button" onClick={() => cerrarSesion()} className="btn text-azul-100 hover:bg-white/10">
                       <LogOut className="size-4" aria-hidden />
                       {L.nav.cerrarSesion}
                     </button>
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 gap-2">
-                    <Link to="/login" className="btn-secundario">
+                    <Link to="/login" className="btn border border-white/20 text-white hover:bg-white/10">
                       {L.nav.iniciarSesion}
                     </Link>
                     <Link to="/registro" className="btn-dorado">
