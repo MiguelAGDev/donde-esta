@@ -1,0 +1,99 @@
+@import 'tailwindcss';
+
+/* Modo oscuro por clase en <html> (la pone ThemeProvider / index.html) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Paleta Tec Laguna: azul (principal), blanco y dorado (acentos) */
+@theme {
+  --color-azul-50: #eef4fb;
+  --color-azul-100: #d9e5f5;
+  --color-azul-200: #b6cceb;
+  --color-azul-300: #86a9db;
+  --color-azul-400: #5582c6;
+  --color-azul-500: #3563ad;
+  --color-azul-600: #264d91;
+  --color-azul-700: #1e3d76;
+  --color-azul-800: #163064;
+  --color-azul-900: #0b2a5b;
+  --color-azul-950: #071a3a;
+
+  --color-dorado-50: #fbf7e9;
+  --color-dorado-100: #f5ecc8;
+  --color-dorado-200: #ecd98f;
+  --color-dorado-300: #e2c45a;
+  --color-dorado-400: #d6b13a;
+  --color-dorado-500: #c9a227;
+  --color-dorado-600: #a8841c;
+  --color-dorado-700: #85661a;
+  --color-dorado-800: #6d531b;
+  --color-dorado-900: #5c451b;
+  --color-dorado-950: #35260b;
+
+  --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-white text-slate-800 antialiased dark:bg-azul-950 dark:text-slate-100;
+  }
+  ::selection {
+    @apply bg-dorado-300 text-azul-950;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-dorado-500;
+  }
+}
+
+/* Componentes reutilizables (@utility permite usarlos con @apply y variantes) */
+@utility contenedor {
+  @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+}
+
+@utility tarjeta {
+  @apply rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-azul-800 dark:bg-azul-900;
+}
+
+@utility btn {
+  @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@utility btn-primario {
+  @apply btn bg-azul-900 text-white shadow-sm hover:bg-azul-800 hover:shadow-md dark:bg-dorado-500 dark:text-azul-950 dark:hover:bg-dorado-400;
+}
+
+@utility btn-dorado {
+  @apply btn bg-dorado-500 text-azul-950 shadow-sm hover:bg-dorado-400 hover:shadow-md;
+}
+
+@utility btn-secundario {
+  @apply btn border border-slate-300 bg-white text-slate-700 hover:border-dorado-500 hover:text-azul-900 dark:border-azul-700 dark:bg-azul-900 dark:text-slate-100 dark:hover:border-dorado-500 dark:hover:text-dorado-300;
+}
+
+@utility btn-peligro {
+  @apply btn bg-rose-600 text-white shadow-sm hover:bg-rose-700;
+}
+
+@utility btn-fantasma {
+  @apply btn text-slate-600 hover:bg-slate-100 hover:text-azul-900 dark:text-slate-300 dark:hover:bg-azul-800 dark:hover:text-dorado-300;
+}
+
+@utility campo {
+  @apply w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 shadow-sm transition placeholder:text-slate-400 focus:border-dorado-500 focus:ring-2 focus:ring-dorado-500/30 focus:outline-none dark:border-azul-700 dark:bg-azul-950 dark:text-slate-100 dark:placeholder:text-slate-500;
+}
+
+@utility campo-error {
+  @apply border-rose-500 focus:border-rose-500 focus:ring-rose-500/30;
+}
+
+@utility etiqueta {
+  @apply mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-200;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
