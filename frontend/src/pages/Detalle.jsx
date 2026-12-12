@@ -46,7 +46,7 @@ function Dato({ Icono, titulo, children }) {
       </span>
       <div className="min-w-0">
         <dt className="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">{titulo}</dt>
-        <dd className="font-medium break-words text-azul-950 dark:text-white">{children}</dd>
+        <dd className="font-medium wrap-anywhere text-azul-950 dark:text-white">{children}</dd>
       </div>
     </div>
   );
@@ -209,7 +209,7 @@ export default function Detalle() {
         {L.comun.volver}
       </button>
 
-      <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <motion.article initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="tarjeta overflow-hidden">
           <ImagenObjeto objeto={objeto} grande className="aspect-[16/9] w-full" />
           <div className="p-5 sm:p-8">
