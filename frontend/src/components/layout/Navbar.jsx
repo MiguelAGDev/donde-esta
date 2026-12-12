@@ -7,7 +7,10 @@ import { useTema } from '../../hooks/useTema.js';
 import { L, fmt } from '../../labels';
 import Logo from './Logo.jsx';
 
-function enlaces({ autenticado, esAdmin }) {
+// El Inicio siempre muestra la barra simple (como sin sesión): sin enlaces, solo tema,
+// "Iniciar sesión" y "Crear cuenta". Ahí ya está el botón "Buscar objetos".
+function enlaces({ autenticado, esAdmin }, enInicio) {
+  if (enInicio) return [];
   return [
     { to: '/objetos', texto: L.nav.objetos, Icono: Search, end: true },
     autenticado && { to: '/objetos/nuevo', texto: L.nav.reportar, Icono: Plus },
@@ -51,7 +54,12 @@ export default function Navbar() {
   const { autenticado, usuario, esAdmin, cerrarSesion } = auth;
   const [abierto, setAbierto] = useState(false);
   const location = useLocation();
-  const lista = enlaces(auth);
+  const enInicio = location.pathname === '/';
+  const lista = enlaces(auth, enInicio);
+  const conSesion = autenticado && !enInicio;
+  // Con sesión abierta, "Iniciar sesión" y "Crear cuenta" del Inicio llevan directo a su sección.
+  const destinoLogin = autenticado ? (esAdmin ? '/admin' : '/objetos') : '/login';
+  const destinoRegistro = autenticado ? destinoLogin : '/registro';
 
   // Cierra el menú móvil al navegar.
   const [ruta, setRuta] = useState(location.pathname);
@@ -72,7 +80,7 @@ export default function Navbar() {
       <nav className="contenedor flex h-16 items-center justify-between gap-4">
         <Logo />
 
-        <ul className="hidden items-center gap-1 md:flex">
+        <ul className="hidden items-center gap-1 lg:flex">
           {lista.map(({ to, texto, Icono, end }) => (
             <li key={to}>
               <NavLink to={to} end={end} className={claseEnlace}>
@@ -93,9 +101,9 @@ export default function Navbar() {
           ))}
         </ul>
 
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2 lg:flex">
           <BotonTema />
-          {autenticado ? (
+          {conSesion ? (
             <>
               <span className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5 text-sm">
                 {esAdmin && <ShieldCheck className="size-4 text-dorado-300" aria-hidden />}
@@ -113,11 +121,11 @@ export default function Navbar() {
             </>
           ) : (
             <>
-              <Link to="/login" className="btn text-azul-100 hover:bg-white/10 hover:text-white">
+              <Link to={destinoLogin} className="btn text-azul-100 hover:bg-white/10 hover:text-white">
                 <LogIn className="size-4" aria-hidden />
                 {L.nav.iniciarSesion}
               </Link>
-              <Link to="/registro" className="btn-dorado">
+              <Link to={destinoRegistro} className="btn-dorado">
                 <UserPlus className="size-4" aria-hidden />
                 {L.nav.registrarse}
               </Link>
@@ -125,7 +133,7 @@ export default function Navbar() {
           )}
         </div>
 
-        <div className="flex items-center gap-1 md:hidden">
+        <div className="flex items-center gap-1 lg:hidden">
           <BotonTema />
           <button
             type="button"
@@ -148,7 +156,7 @@ export default function Navbar() {
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="overflow-hidden border-t border-white/10 md:hidden"
+            className="overflow-hidden border-t border-white/10 lg:hidden"
           >
             <ul className="contenedor flex flex-col gap-1 py-3">
               {lista.map(({ to, texto, Icono, end }) => (
@@ -160,7 +168,7 @@ export default function Navbar() {
                 </li>
               ))}
               <li className="mt-2 border-t border-white/10 pt-3">
-                {autenticado ? (
+                {conSesion ? (
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-sm text-azul-100">{fmt(L.nav.saludo, { nombre: usuario.nombre.split(' ')[0] })}</span>
                     <button type="button" onClick={() => cerrarSesion()} className="btn text-azul-100 hover:bg-white/10">
@@ -170,10 +178,10 @@ export default function Navbar() {
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 gap-2">
-                    <Link to="/login" className="btn border border-white/20 text-white hover:bg-white/10">
+                    <Link to={destinoLogin} className="btn border border-white/20 text-white hover:bg-white/10">
                       {L.nav.iniciarSesion}
                     </Link>
-                    <Link to="/registro" className="btn-dorado">
+                    <Link to={destinoRegistro} className="btn-dorado">
                       {L.nav.registrarse}
                     </Link>
                   </div>
