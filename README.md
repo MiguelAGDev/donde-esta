@@ -79,11 +79,19 @@ Comprobar: `curl http://localhost:3000/api/health` → `{"ok":true,"db":"conecta
 
 **Correo de verificación:** con `SMTP_USER` y `SMTP_PASS` vacíos y `NODE_ENV=development`, el código de 6 dígitos se imprime en la consola de la API. Para enviar correos reales se usa una cuenta Gmail con [contraseña de aplicación](https://myaccount.google.com/apppasswords).
 
-**Integrantes del equipo en el padrón:** crea `backend/seed.local.json` (no se sube a Git) y vuelve a correr el seed:
+**Padrón y cuentas locales:** crea `backend/seed.local.json` (**no se sube a Git**) y vuelve a correr el seed. `alumnos` agrega personas al padrón (p. ej. los integrantes del equipo); `cuentas` crea cuentas ya verificadas con la contraseña que pongas ahí:
 
 ```json
-{ "alumnos": [ { "numeroControl": "NN13NNNN", "nombre": "Nombre Apellido", "carrera": "Ing. en Sistemas Computacionales" } ] }
+{
+  "alumnos": [ { "numeroControl": "NN13NNNN", "nombre": "Nombre Apellido", "carrera": "Ing. en Sistemas Computacionales" } ],
+  "cuentas": {
+    "admins":  [ { "usuario": "ADMIN00", "password": "…" } ],
+    "alumnos": [ { "numeroControl": "NN13NNNN", "password": "…" } ]
+  }
+}
 ```
+
+Si un admin del archivo se llama igual que `ADMIN_USUARIO`, su contraseña pasa a ser la del archivo.
 
 ### Pruebas (Newman)
 
@@ -96,7 +104,7 @@ Solo necesita MongoDB corriendo. `tests/run.js`:
 
 1. Recarga una base **aparte**, `donde_esta_test` (tu base de desarrollo no se toca; se niega a correr si la base no termina en `_test`).
 2. Levanta la API en modo test en el puerto `3100` con contraseñas aleatorias (no usa tu `.env`).
-3. Corre [`tests/donde-esta.tests.postman_collection.json`](backend/tests/donde-esta.tests.postman_collection.json) con Newman: **70 peticiones, 150 aserciones**, una o más por endpoint (éxito, validaciones, permisos, tokens vencidos o falsificados, registro con código, reclamar, cerrar, eliminar).
+3. Corre [`tests/donde-esta.tests.postman_collection.json`](backend/tests/donde-esta.tests.postman_collection.json) con Newman: **78 peticiones, 168 aserciones**, una o más por endpoint (éxito, validaciones, permisos, tokens vencidos o falsificados, registro con código, reclamar, cerrar, eliminar).
 4. Apaga la API y termina con código `0` si todo pasó (o `1` si algo falló o la API registró un error 500).
 
 En modo test la API no envía correos: devuelve el código de verificación en `codigoPrueba` para probar el registro completo. Ese campo **nunca** aparece en desarrollo ni en producción.
@@ -124,7 +132,7 @@ npm run dev                 # http://localhost:5173
 | Ruta | Página | Acceso |
 |---|---|---|
 | `/` | Inicio | Público |
-| `/objetos` | Listado con filtros (tipo, estatus, categoría) y paginación 6 / 12 / 24 en la URL | Público |
+| `/objetos` | Listado con barra de búsqueda, filtros (tipo, estatus, categoría) y paginación 6 / 12 / 24, todo en la URL | Público |
 | `/objetos/:id` | Detalle; contacto, «Es mío» / «Lo tengo» e historial con sesión | Público |
 | `/objetos/nuevo` | Reportar objeto | Con sesión |
 | `/mis-reportes` | Reportes propios | Con sesión |
@@ -167,7 +175,7 @@ Rutas protegidas: header `Authorization: Bearer <token>`.
 | POST | `/auth/verificar` | público | `{ numeroControl, codigo }` → activa la cuenta |
 | POST | `/auth/reenviar-codigo` | público | `{ numeroControl }` (1 por minuto) |
 | POST | `/auth/login` | público | `{ numeroControl, password }` → `{ token, usuario }` |
-| GET | `/objetos` | público | Lista paginada. Filtros: `tipo`, `estatus`, `categoria`. Paginación: `page`, `limit` (máx. 50) |
+| GET | `/objetos` | público | Lista paginada. Búsqueda: `q` (nombre o descripción, sin importar mayúsculas ni acentos, máx. 80 caracteres). Filtros: `tipo`, `estatus`, `categoria`. Paginación: `page`, `limit` (máx. 50) |
 | GET | `/objetos/mios` | usuario | Reportes del usuario con sesión |
 | GET | `/objetos/:id` | público | Detalle; incluye `contacto` solo con sesión |
 | POST | `/objetos` | usuario | Crear reporte (estatus `activo`) |
