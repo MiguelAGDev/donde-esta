@@ -66,6 +66,7 @@ Comprobar: `curl http://localhost:3000/api/health` → `{"ok":true,"db":"conecta
 | `npm start` | API (producción / PM2) |
 | `npm run seed` | Carga o actualiza padrón y usuarios; inserta objetos solo si no hay |
 | `npm run seed:reset` | Borra objetos, usuarios y padrón, y recarga todo |
+| `npm test` | Corre las pruebas de la API con Newman (ver abajo) |
 
 **Correo de verificación:** con `SMTP_USER` y `SMTP_PASS` vacíos y `NODE_ENV=development`, el código de 6 dígitos se imprime en la consola de la API. Para enviar correos reales se usa una cuenta Gmail con [contraseña de aplicación](https://myaccount.google.com/apppasswords).
 
@@ -74,6 +75,22 @@ Comprobar: `curl http://localhost:3000/api/health` → `{"ok":true,"db":"conecta
 ```json
 { "alumnos": [ { "numeroControl": "NN13NNNN", "nombre": "Nombre Apellido", "carrera": "Ing. en Sistemas Computacionales" } ] }
 ```
+
+### Pruebas (Newman)
+
+```bash
+cd backend
+npm test
+```
+
+Solo necesita MongoDB corriendo. `tests/run.js`:
+
+1. Recarga una base **aparte**, `donde_esta_test` (tu base de desarrollo no se toca; se niega a correr si la base no termina en `_test`).
+2. Levanta la API en modo test en el puerto `3100` con contraseñas aleatorias (no usa tu `.env`).
+3. Corre [`tests/donde-esta.tests.postman_collection.json`](backend/tests/donde-esta.tests.postman_collection.json) con Newman: **70 peticiones, 150 aserciones**, una o más por endpoint (éxito, validaciones, permisos, tokens vencidos o falsificados, registro con código, reclamar, cerrar, eliminar).
+4. Apaga la API y termina con código `0` si todo pasó (o `1` si algo falló o la API registró un error 500).
+
+En modo test la API no envía correos: devuelve el código de verificación en `codigoPrueba` para probar el registro completo. Ese campo **nunca** aparece en desarrollo ni en producción.
 
 ### Frontend
 
@@ -179,7 +196,7 @@ ssh -i <llave> rocky@<IP_PUBLICA>
 cd ~ && git clone https://github.com/MiguelAGDev/donde-esta.git
 cd donde-esta/backend && cp .env.example .env && nano .env
 #   NODE_ENV=production · CORS_ORIGIN=http://<IP_PUBLICA> · JWT_SECRET largo · SMTP_* · ADMIN_* · DEMO_*
-npm install && npm run seed
+npm install --omit=dev && npm run seed   # sin dependencias de desarrollo (Newman)
 curl http://127.0.0.1:3000/api/health
 
 # 2. API con PM2
@@ -219,7 +236,7 @@ sudo setsebool -P httpd_can_network_connect 1
 
 ```bash
 cd ~/donde-esta && git pull
-cd backend && npm install && pm2 restart donde-esta-api
+cd backend && npm install --omit=dev && pm2 restart donde-esta-api
 # frontend: npm install && npm run build && sudo cp -r dist/* /usr/share/nginx/html/donde-esta/
 sudo systemctl reload nginx
 ```
