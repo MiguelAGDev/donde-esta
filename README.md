@@ -160,6 +160,9 @@ npm run dev                 # http://localhost:5173
 |---|---|---|
 | Admin | `ADMIN01` | `ADMIN_PASSWORD` del `.env` |
 | Usuario (ya verificado) | `22130001` | `DEMO_PASSWORD` del `.env` |
+| Admin del profesor (solo OCI) | `PROFESOR` | Se entrega por canal privado |
+
+En OCI también existen las cuentas de `seed.local.json`: `ADMIN00`–`ADMIN02`, `PROFESOR` y tres alumnos de ejemplo.
 
 > Las contraseñas de la instancia OCI se entregan **por Moodle / canal privado**, nunca en el repositorio.
 
@@ -243,7 +246,7 @@ Importa [`docs/donde-esta.postman_collection.json`](docs/donde-esta.postman_coll
 
 ## Despliegue en OCI
 
-**App en línea:** http://129.158.243.203 · API: http://129.158.243.203/api/health
+**App en línea:** https://129.158.243.203 · API: https://129.158.243.203/api/health
 
 Instancia Rocky Linux 8 con Node 22, MongoDB 8, PM2 y Nginx (basado en el material del curso del 3 y 4 de diciembre).
 
@@ -318,6 +321,25 @@ sudo setsebool -P httpd_can_network_connect 1
 
 En OCI, la Security List de la VCN debe permitir entrada TCP en los puertos 22 y 80.
 
+### HTTPS (certificado para la IP)
+
+Let's Encrypt emite certificados para direcciones IP con el perfil `shortlived` (duran unos 6 días), así que la renovación es automática. Certbot 5.4+ se instaló con pip sobre Python 3.11, porque Rocky 8 no lo trae en sus repositorios.
+
+```bash
+sudo dnf -y install python3.11
+sudo python3.11 -m venv /opt/certbot && sudo /opt/certbot/bin/pip install "certbot>=5.4"
+sudo ln -sf /opt/certbot/bin/certbot /usr/local/bin/certbot
+
+# El reto se valida por el puerto 80 (webroot)
+sudo certbot certonly --webroot -w /usr/share/nginx/html/donde-esta \
+  --ip-address <IP_PUBLICA> --preferred-profile shortlived --cert-name donde-esta
+```
+
+- Nginx: un `server` en el 443 con `ssl_certificate /etc/letsencrypt/live/donde-esta/fullchain.pem` y `ssl_certificate_key …/privkey.pem`. Las ubicaciones de la app viven en `/etc/nginx/donde-esta-app.conf` y las incluyen el 80 y el 443.
+- Renovación: `certbot-renew.timer` (systemd) corre `certbot renew` dos veces al día y recarga Nginx; en la renovación, `renew_before_expiry = 3 days`.
+- `CORS_ORIGIN` del `.env` incluye `https://<IP_PUBLICA>`.
+- En OCI, la Security List debe permitir TCP 443. Ya con el 443 abierto, `~/activar-https.sh` hace que el 80 redirija a HTTPS.
+
 ### Redeploy
 
 ```bash
@@ -332,8 +354,9 @@ sudo cp -r dist/* /usr/share/nginx/html/donde-esta/ && sudo restorecon -R /usr/s
 
 ## Equipo
 
-| Integrante | Rol |
-|---|---|
-| *Pendiente* | Backend |
-| *Pendiente* | Frontend |
-| *Pendiente* | Integración / OCI |
+| Integrante | Rol principal | También hizo |
+|---|---|---|
+| Miguel Ángel | **Backend**: API Express, modelos, auth con JWT y verificación por correo, seed y pruebas | Instaló el software del servidor (Node, MongoDB, PM2, Nginx, certbot) y montó la app en OCI |
+| Azucena | **Frontend**: React, rutas, páginas, formularios y diseño | Creó la instancia de OCI y configuró sus reglas de seguridad |
+
+Lo demás (README, datos de ejemplo, pruebas en el navegador y la demo) lo hicieron los dos.
