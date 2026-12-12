@@ -1,0 +1,235 @@
+# ¿Dónde está?
+
+**Lost & Found del Tec Laguna.** Plataforma para reportar objetos perdidos y encontrados en el campus del Instituto Tecnológico de La Laguna, reclamarlos y que el admin cierre cada caso cuando el objeto vuelve con su dueño.
+
+> Proyecto #17 · Desarrollo Web FullStack I · ITL (TecNM) · Proyecto escolar, no oficial del Tec Laguna.
+
+| Capa | Tecnología |
+|---|---|
+| Base de datos | MongoDB local + Mongoose |
+| API | Node.js 22+ · Express 5 (ESM) |
+| Frontend | React + Vite + React Router *(en desarrollo)* |
+| Auth | Registro por número de control con verificación por correo, bcrypt, JWT, roles `usuario` / `admin` |
+| Producción | OCI (Rocky Linux) · MongoDB · PM2 · Nginx |
+
+---
+
+## Estructura
+
+```
+donde-esta/
+├── backend/
+│   ├── src/
+│   │   ├── app.js · server.js
+│   │   ├── config/        (env, conexión a Mongo)
+│   │   ├── constants/     (catálogos, mensajes)
+│   │   ├── controllers/   (auth, objetos, health)
+│   │   ├── middleware/    (auth, notFound, errorHandler)
+│   │   ├── models/        (Objeto, Usuario, Alumno)
+│   │   ├── routes/
+│   │   ├── seed/          (datos de ejemplo)
+│   │   └── utils/
+│   ├── .env.example
+│   └── package.json
+├── frontend/
+│   ├── src/labels/es.json (todos los textos de la plataforma)
+│   └── .env.example
+├── docs/donde-esta.postman_collection.json
+└── README.md
+```
+
+---
+
+## Instalación local
+
+**Requisitos:** Node.js 22 o superior, MongoDB corriendo en `127.0.0.1:27017`.
+
+```bash
+git clone https://github.com/MiguelAGDev/donde-esta.git
+cd donde-esta/backend
+cp .env.example .env        # en Windows: copy .env.example .env
+```
+
+Edita `backend/.env` y define como mínimo `JWT_SECRET`, `ADMIN_PASSWORD` y `DEMO_PASSWORD` (mínimo 8 caracteres con letra y número).
+
+```bash
+npm install
+npm run seed     # padrón ficticio, admin, usuario demo y objetos de ejemplo
+npm run dev      # API en http://localhost:3000/api (se reinicia al guardar)
+```
+
+Comprobar: `curl http://localhost:3000/api/health` → `{"ok":true,"db":"conectada",...}`
+
+| Script | Qué hace |
+|---|---|
+| `npm run dev` | API con recarga automática |
+| `npm start` | API (producción / PM2) |
+| `npm run seed` | Carga o actualiza padrón y usuarios; inserta objetos solo si no hay |
+| `npm run seed:reset` | Borra objetos, usuarios y padrón, y recarga todo |
+
+**Correo de verificación:** con `SMTP_USER` y `SMTP_PASS` vacíos y `NODE_ENV=development`, el código de 6 dígitos se imprime en la consola de la API. Para enviar correos reales se usa una cuenta Gmail con [contraseña de aplicación](https://myaccount.google.com/apppasswords).
+
+**Integrantes del equipo en el padrón:** crea `backend/seed.local.json` (no se sube a Git) y vuelve a correr el seed:
+
+```json
+{ "alumnos": [ { "numeroControl": "NN13NNNN", "nombre": "Nombre Apellido", "carrera": "Ing. en Sistemas Computacionales" } ] }
+```
+
+### Frontend
+
+*Pendiente.*
+
+---
+
+## Usuarios de prueba
+
+| Rol | Usuario | Contraseña |
+|---|---|---|
+| Admin | `ADMIN01` | `ADMIN_PASSWORD` del `.env` |
+| Usuario (ya verificado) | `22130001` | `DEMO_PASSWORD` del `.env` |
+
+> Las contraseñas de la instancia OCI se entregan **por Moodle / canal privado**, nunca en el repositorio.
+
+---
+
+## API
+
+Base: `http://localhost:3000/api` (local) · `http://<IP_PUBLICA>/api` (OCI).
+Rutas protegidas: header `Authorization: Bearer <token>`.
+
+| Método | Ruta | Acceso | Descripción |
+|---|---|---|---|
+| GET | `/health` | público | Estado de la API y de MongoDB |
+| POST | `/auth/registro` | público | `{ numeroControl, password }` → envía código a `alu.<nc>@correo.itlalaguna.edu.mx` |
+| POST | `/auth/verificar` | público | `{ numeroControl, codigo }` → activa la cuenta |
+| POST | `/auth/reenviar-codigo` | público | `{ numeroControl }` (1 por minuto) |
+| POST | `/auth/login` | público | `{ numeroControl, password }` → `{ token, usuario }` |
+| GET | `/objetos` | público | Lista paginada. Filtros: `tipo`, `estatus`, `categoria`. Paginación: `page`, `limit` (máx. 50) |
+| GET | `/objetos/mios` | usuario | Reportes del usuario con sesión |
+| GET | `/objetos/:id` | público | Detalle; incluye `contacto` solo con sesión |
+| POST | `/objetos` | usuario | Crear reporte (estatus `activo`) |
+| PUT | `/objetos/:id` | admin | Editar (incluye `estatus`) |
+| PATCH | `/objetos/:id/reclamar` | usuario | "Es mío" / "Lo tengo" → `reclamado` |
+| PATCH | `/objetos/:id/cerrar` | admin | `activo` / `reclamado` → `cerrado` |
+| DELETE | `/objetos/:id` | admin | Eliminar |
+
+Sin `estatus` en la consulta, `GET /objetos` devuelve `activo` y `reclamado` (los cerrados se piden con `?estatus=cerrado`). Respuesta paginada: `{ data, total, page, pages }`.
+
+### Ejemplo: crear un reporte
+
+```http
+POST /api/objetos
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "nombre": "Calculadora Casio fx-991",
+  "descripcion": "Calculadora gris con mis iniciales grabadas atrás.",
+  "tipo": "perdido",
+  "categoria": "utiles_escolares",
+  "lugar": "edificios_aulas",
+  "fecha": "2026-12-11",
+  "telefonoContacto": "8711234567"
+}
+```
+
+### Catálogos (valores válidos)
+
+| Campo | Valores |
+|---|---|
+| `tipo` | `perdido`, `encontrado` |
+| `estatus` | `activo`, `reclamado`, `cerrado` |
+| `categoria` | `electronica`, `credencial_documentos`, `llaves`, `ropa_accesorios`, `utiles_escolares`, `termos_botellas`, `mochilas_bolsas`, `otro` |
+| `lugar` | `biblioteca`, `cafeteria`, `centro_computo`, `laboratorios`, `canchas_gimnasio`, `auditorio`, `estacionamiento`, `edificios_aulas`, `oficinas_administrativas`, `otro` |
+
+### Errores
+
+Todas las respuestas de error tienen la misma forma:
+
+```json
+{ "error": "Revisa los campos marcados.", "codigo": "VALIDACION", "detalles": { "nombre": "Este campo es obligatorio." } }
+```
+
+| HTTP | Cuándo | Códigos |
+|---|---|---|
+| 400 | Validación, JSON inválido, código incorrecto o vencido | `VALIDACION`, `JSON_INVALIDO`, `CODIGO_INCORRECTO`, `CODIGO_VENCIDO` |
+| 401 | Sin sesión, token inválido o vencido, credenciales malas | `SIN_SESION`, `TOKEN_INVALIDO`, `TOKEN_EXPIRADO`, `CREDENCIALES_INVALIDAS` |
+| 403 | Sin permiso | `SOLO_ADMIN`, `NO_VERIFICADO`, `RECLAMO_PROPIO` |
+| 404 | No existe | `NO_ENCONTRADO`, `ID_INVALIDO`, `RUTA_NO_ENCONTRADA`, `NO_EN_PADRON`, `USUARIO_NO_ENCONTRADO` |
+| 409 | Conflicto de estado | `YA_REGISTRADO`, `YA_VERIFICADO`, `NO_RECLAMABLE`, `NO_CERRABLE`, `YA_EXISTE` |
+| 429 | Demasiado pronto / demasiados intentos | `ESPERA_REENVIO`, `INTENTOS_AGOTADOS` |
+| 502 | No se pudo enviar el correo | `CORREO_NO_ENVIADO` |
+
+El frontend traduce cada `codigo` con `frontend/src/labels/es.json → errores.codigos`.
+
+### Colección Postman
+
+Importa [`docs/donde-esta.postman_collection.json`](docs/donde-esta.postman_collection.json), llena `demoPassword` y `adminPassword`, y corre "Login demo" / "Login admin": los tokens se guardan solos.
+
+---
+
+## Despliegue en OCI
+
+Instancia Rocky Linux con Node 22, MongoDB 8, PM2 y Nginx (basado en el material del curso del 3 y 4 de diciembre).
+
+```bash
+ssh -i <llave> rocky@<IP_PUBLICA>
+
+# 1. Código y variables (el .env solo vive en el servidor)
+cd ~ && git clone https://github.com/MiguelAGDev/donde-esta.git
+cd donde-esta/backend && cp .env.example .env && nano .env
+#   NODE_ENV=production · CORS_ORIGIN=http://<IP_PUBLICA> · JWT_SECRET largo · SMTP_* · ADMIN_* · DEMO_*
+npm install && npm run seed
+curl http://127.0.0.1:3000/api/health
+
+# 2. API con PM2
+pm2 start src/server.js --name donde-esta-api
+pm2 save && pm2 startup     # ejecutar el comando que imprime
+```
+
+Nginx (`/etc/nginx/conf.d/donde-esta.conf`): sirve el build del frontend y hace proxy de `/api` a Node.
+
+```nginx
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html/donde-esta;
+    index index.html;
+
+    location /api/ {
+        proxy_pass http://127.0.0.1:3000/api/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    location / {
+        try_files $uri /index.html;
+    }
+}
+```
+
+```bash
+sudo nginx -t && sudo systemctl reload nginx
+# Rocky + SELinux: permitir que Nginx haga proxy a Node (una sola vez)
+sudo setsebool -P httpd_can_network_connect 1
+```
+
+### Redeploy
+
+```bash
+cd ~/donde-esta && git pull
+cd backend && npm install && pm2 restart donde-esta-api
+# frontend: npm install && npm run build && sudo cp -r dist/* /usr/share/nginx/html/donde-esta/
+sudo systemctl reload nginx
+```
+
+---
+
+## Equipo
+
+| Integrante | Rol |
+|---|---|
+| *Pendiente* | Backend |
+| *Pendiente* | Frontend |
+| *Pendiente* | Integración / OCI |
