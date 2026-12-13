@@ -104,7 +104,7 @@ Solo necesita MongoDB corriendo. `tests/run.js`:
 
 1. Recarga una base **aparte**, `donde_esta_test` (tu base de desarrollo no se toca; se niega a correr si la base no termina en `_test`).
 2. Levanta la API en modo test en el puerto `3100` con contraseñas aleatorias (no usa tu `.env`).
-3. Corre [`tests/donde-esta.tests.postman_collection.json`](backend/tests/donde-esta.tests.postman_collection.json) con Newman: **78 peticiones, 168 aserciones**, una o más por endpoint (éxito, validaciones, permisos, tokens vencidos o falsificados, registro con código, reclamar, cerrar, eliminar).
+3. Corre [`tests/donde-esta.tests.postman_collection.json`](backend/tests/donde-esta.tests.postman_collection.json) con Newman: **84 peticiones, 182 aserciones**, una o más por endpoint (éxito, validaciones, permisos, tokens vencidos o falsificados, registro con código, reclamar, cerrar, eliminar).
 4. Apaga la API y termina con código `0` si todo pasó (o `1` si algo falló o la API registró un error 500).
 
 En modo test la API no envía correos: devuelve el código de verificación en `codigoPrueba` para probar el registro completo. Ese campo **nunca** aparece en desarrollo ni en producción.
@@ -185,7 +185,7 @@ Rutas protegidas: header `Authorization: Bearer <token>`.
 | GET | `/objetos/:id` | público | Detalle; incluye `contacto` solo con sesión |
 | POST | `/objetos` | usuario | Crear reporte (estatus `activo`) |
 | PUT | `/objetos/:id` | admin | Editar (incluye `estatus`) |
-| PATCH | `/objetos/:id/reclamar` | usuario | "Es mío" / "Lo tengo" → `reclamado` |
+| PATCH | `/objetos/:id/reclamar` | usuario | "Es mío" / "Lo tengo" → `reclamado`. Body opcional `{ telefono }` (10 dígitos). El contacto de quien reclama (`contactoReclamo`: nombre, número de control, correo y teléfono) solo lo ven quien reportó, el admin y el propio reclamante |
 | PATCH | `/objetos/:id/cerrar` | admin | `activo` / `reclamado` → `cerrado` |
 | DELETE | `/objetos/:id` | admin | Eliminar |
 
