@@ -4,15 +4,20 @@ import { AnimatePresence, motion } from 'motion/react';
 import { LoaderCircle, TriangleAlert } from 'lucide-react';
 import { L } from '../../labels';
 
-// Modal de confirmación (Eliminar / Cerrar caso).
-export default function Modal({ abierto, titulo, texto, textoConfirmar, peligro = false, cargando = false, onConfirmar, onCancelar }) {
+// Modal de confirmación (Eliminar / Cerrar caso / Reclamar). "children" va debajo del texto (ej. un campo).
+export default function Modal({ abierto, titulo, texto, textoConfirmar, peligro = false, cargando = false, onConfirmar, onCancelar, children }) {
   const idTitulo = useId();
   const idTexto = useId();
   const botonCancelar = useRef(null);
+  const dialogo = useRef(null);
+
+  // El foco se mueve solo al abrir: al primer campo (si hay) o a "Cancelar".
+  useEffect(() => {
+    if (abierto) (dialogo.current?.querySelector('input') ?? botonCancelar.current)?.focus();
+  }, [abierto]);
 
   useEffect(() => {
     if (!abierto) return undefined;
-    botonCancelar.current?.focus();
     const alTeclear = (e) => e.key === 'Escape' && !cargando && onCancelar();
     window.addEventListener('keydown', alTeclear);
     const overflow = document.body.style.overflow;
@@ -34,6 +39,7 @@ export default function Modal({ abierto, titulo, texto, textoConfirmar, peligro 
           onClick={() => !cargando && onCancelar()}
         >
           <motion.div
+            ref={dialogo}
             role="alertdialog"
             aria-modal="true"
             aria-labelledby={idTitulo}
@@ -62,6 +68,7 @@ export default function Modal({ abierto, titulo, texto, textoConfirmar, peligro 
                 </p>
               </div>
             </div>
+            {children && <div className="mt-5">{children}</div>}
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <button ref={botonCancelar} type="button" className="btn-secundario" onClick={onCancelar} disabled={cargando}>
                 {L.comun.cancelar}
