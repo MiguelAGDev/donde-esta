@@ -24,7 +24,7 @@ const CAMPOS_REPORTE = [
 ];
 
 // Sin sesión no se exponen datos de contacto ni quién reclamó/cerró.
-const PROYECCION_PUBLICA = '-telefonoContacto -reclamadoPor -cerradoPor';
+const PROYECCION_PUBLICA = '-telefonoContacto -telefonoReclamo -reclamadoPor -cerradoPor';
 
 // ---------- utilidades ----------
 
@@ -117,6 +117,7 @@ function aplicarCambioEstatus(objeto, nuevo, admin) {
   if (nuevo === 'activo') {
     objeto.reclamadoPor = undefined;
     objeto.fechaReclamo = undefined;
+    objeto.telefonoReclamo = undefined;
   }
   if (nuevo === 'activo' || nuevo === 'reclamado') {
     objeto.cerradoPor = undefined;
@@ -131,13 +132,48 @@ function aplicarCambioEstatus(objeto, nuevo, admin) {
 
 const POPULATE_COMPLETO = [
   ['reportadoPor', 'nombre correo numeroControl'],
-  ['reclamadoPor', 'nombre numeroControl'],
+  ['reclamadoPor', 'nombre numeroControl correo'],
   ['cerradoPor', 'nombre'],
 ];
 
 async function poblar(objeto) {
   for (const [ruta, campos] of POPULATE_COMPLETO) await objeto.populate(ruta, campos);
   return objeto;
+}
+
+// El contacto de quien reclamó solo lo ven el admin, quien hizo el reporte y el propio reclamante.
+function puedeVerReclamo(objeto, usuario) {
+  if (!usuario || !objeto.reclamadoPor) return false;
+  const id = String(usuario._id);
+  return (
+    usuario.rol === 'admin' ||
+    String(objeto.reportadoPor?._id ?? objeto.reportadoPor) === id ||
+    String(objeto.reclamadoPor?._id ?? objeto.reclamadoPor) === id
+  );
+}
+
+// Agrega "contactoReclamo" (o lo oculta) en un objeto plano ya poblado.
+function conContactoReclamo(objeto, usuario) {
+  if (puedeVerReclamo(objeto, usuario)) {
+    const r = objeto.reclamadoPor;
+    objeto.contactoReclamo = {
+      nombre: r?.nombre ?? null,
+      numeroControl: r?.numeroControl ?? null,
+      correo: r?.correo ?? null,
+      telefono: objeto.telefonoReclamo ?? null,
+    };
+  } else {
+    objeto.contactoReclamo = null;
+    delete objeto.telefonoReclamo;
+    if (objeto.reclamadoPor) delete objeto.reclamadoPor.correo;
+  }
+  return objeto;
+}
+
+// Respuesta de crear/actualizar/reclamar/cerrar: documento poblado + contacto del reclamo.
+async function responder(objeto, usuario) {
+  await poblar(objeto);
+  return conContactoReclamo(objeto.toObject(), usuario);
 }
 
 // ---------- controladores ----------
@@ -162,7 +198,7 @@ export async function listar(req, res) {
   // El admin ve quién reclamó (Panel admin); el resto, la vista pública.
   const opciones =
     req.usuario?.rol === 'admin'
-      ? { populates: [['reclamadoPor', 'nombre numeroControl'], ['cerradoPor', 'nombre']] }
+      ? { populates: [['reclamadoPor', 'nombre numeroControl correo'], ['cerradoPor', 'nombre']] }
       : { proyeccion: PROYECCION_PUBLICA };
 
   res.json(await paginar(filtro, req.query, opciones));
@@ -173,7 +209,7 @@ export async function mios(req, res) {
   const filtro = { reportadoPor: req.usuario._id };
   res.json(
     await paginar(filtro, req.query, {
-      populates: [['reclamadoPor', 'nombre'], ['cerradoPor', 'nombre']],
+      populates: [['reclamadoPor', 'nombre numeroControl correo'], ['cerradoPor', 'nombre']],
     })
   );
 }
@@ -197,14 +233,14 @@ export async function obtener(req, res) {
     ? { correo: objeto.reportadoPor?.correo ?? null, telefono: objeto.telefonoContacto ?? null }
     : null;
 
-  res.json(objeto);
+  res.json(conSesion ? conContactoReclamo(objeto, req.usuario) : objeto);
 }
 
 // POST /api/objetos
 export async function crear(req, res) {
   const datos = tomarCampos(req.body, CAMPOS_REPORTE);
   const objeto = await Objeto.create({ ...datos, reportadoPor: req.usuario._id });
-  res.status(201).json(await poblar(objeto));
+  res.status(201).json(await responder(objeto, req.usuario));
 }
 
 // PUT /api/objetos/:id  (admin)
@@ -222,16 +258,30 @@ export async function actualizar(req, res) {
   }
 
   await objeto.save();
-  res.json(await poblar(objeto));
+  res.json(await responder(objeto, req.usuario));
 }
 
-// PATCH /api/objetos/:id/reclamar  ("Es mío" / "Lo tengo")
+// Teléfono opcional del reclamo: vacío = sin teléfono; si viene, 10 dígitos.
+function leerTelefonoReclamo(body) {
+  const valor = body?.telefono;
+  if (valor === undefined || valor === null) return undefined;
+  if (typeof valor !== 'string') throw errores.validacion({ telefono: M.campos.telefonoInvalido });
+  const telefono = valor.trim();
+  if (telefono === '') return undefined;
+  if (!REGEX.telefono.test(telefono)) throw errores.validacion({ telefono: M.campos.telefonoInvalido });
+  return telefono;
+}
+
+// PATCH /api/objetos/:id/reclamar  ("Es mío" / "Lo tengo")  body opcional: { telefono }
 export async function reclamar(req, res) {
   validarId(req.params.id);
+  const telefono = leerTelefonoReclamo(req.body);
+  const cambios = { estatus: 'reclamado', reclamadoPor: req.usuario._id, fechaReclamo: new Date() };
+  const actualizacion = telefono ? { $set: { ...cambios, telefonoReclamo: telefono } } : { $set: cambios, $unset: { telefonoReclamo: 1 } };
   const objeto = await Objeto.findOneAndUpdate(
     { _id: req.params.id, estatus: 'activo', reportadoPor: { $ne: req.usuario._id } },
-    { $set: { estatus: 'reclamado', reclamadoPor: req.usuario._id, fechaReclamo: new Date() } },
-    { returnDocument: 'after' }
+    actualizacion,
+    { returnDocument: 'after', runValidators: true }
   );
 
   if (!objeto) {
@@ -243,7 +293,7 @@ export async function reclamar(req, res) {
     throw new ApiError(409, M.noReclamable, { codigo: 'NO_RECLAMABLE' });
   }
 
-  res.json(await poblar(objeto));
+  res.json(await responder(objeto, req.usuario));
 }
 
 // PATCH /api/objetos/:id/cerrar  (admin)
@@ -261,7 +311,7 @@ export async function cerrar(req, res) {
     throw new ApiError(409, M.noCerrable, { codigo: 'NO_CERRABLE' });
   }
 
-  res.json(await poblar(objeto));
+  res.json(await responder(objeto, req.usuario));
 }
 
 // DELETE /api/objetos/:id  (admin)

@@ -1754,15 +1754,16 @@
           }
         },
         {
-          "name": "Reclamar → 200",
+          "name": "Reclamar con teléfono inválido → 400",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                  "pm.test(\"reclamado por demo\", () => { const j = pm.response.json(); pm.expect(j.estatus).to.eql('reclamado'); pm.expect(j.reclamadoPor._id).to.eql(pm.collectionVariables.get('demoId')); pm.expect(j.fechaReclamo).to.be.a('string'); });"
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('codigo VALIDACION', () => pm.expect(pm.response.json().codigo).to.eql('VALIDACION'));",
+                  "pm.test(\"detalle telefono\", () => { const j = pm.response.json(); pm.expect(j.detalles).to.have.property('telefono'); });"
                 ]
               }
             }
@@ -1773,9 +1774,179 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{tokenDemo}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/objetos/{{objetoId}}/reclamar"
+            "url": "{{baseUrl}}/objetos/{{objetoId}}/reclamar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telefono\": \"871-123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Reclamar con teléfono que no es texto → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('codigo VALIDACION', () => pm.expect(pm.response.json().codigo).to.eql('VALIDACION'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenDemo}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos/{{objetoId}}/reclamar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telefono\": 8711234567\n}"
+            }
+          }
+        },
+        {
+          "name": "Reclamar con teléfono → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"reclamado por demo\", () => { const j = pm.response.json(); pm.expect(j.estatus).to.eql('reclamado'); pm.expect(j.reclamadoPor._id).to.eql(pm.collectionVariables.get('demoId')); pm.expect(j.fechaReclamo).to.be.a('string'); });",
+                  "pm.test(\"guarda el teléfono y regresa el contacto\", () => { const j = pm.response.json(); pm.expect(j.telefonoReclamo).to.eql('8712223344'); pm.expect(j.contactoReclamo.telefono).to.eql('8712223344'); pm.expect(j.contactoReclamo.correo).to.match(/@/); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenDemo}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos/{{objetoId}}/reclamar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telefono\": \" 8712223344 \"\n}"
+            }
+          }
+        },
+        {
+          "name": "Quien reportó ve el contacto de quien reclamó",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"contactoReclamo completo\", () => { const j = pm.response.json(); pm.expect(j.contactoReclamo.nombre).to.eql('Alumno Demo'); pm.expect(j.contactoReclamo.correo).to.match(/@/); pm.expect(j.contactoReclamo.telefono).to.eql('8712223344'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNuevo}}"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos/{{objetoId}}"
+          }
+        },
+        {
+          "name": "El reclamante ve sus propios datos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"contactoReclamo propio\", () => { const j = pm.response.json(); pm.expect(j.contactoReclamo.nombre).to.eql('Alumno Demo'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenDemo}}"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos/{{objetoId}}"
+          }
+        },
+        {
+          "name": "Sin sesión no se ve quién reclamó",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"sin datos del reclamo\", () => { const j = pm.response.json(); pm.expect(j).to.not.have.property('reclamadoPor'); pm.expect(j).to.not.have.property('telefonoReclamo'); pm.expect(j).to.not.have.property('contactoReclamo'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/objetos/{{objetoId}}"
+          }
+        },
+        {
+          "name": "Mis reportes trae el contacto del reclamo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"correo y teléfono del reclamante\", () => { const j = pm.response.json(); const o = j.data.find((x) => x._id === pm.collectionVariables.get('objetoId')); pm.expect(o.reclamadoPor.correo).to.match(/@/); pm.expect(o.telefonoReclamo).to.eql('8712223344'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenNuevo}}"
+              }
+            ],
+            "url": "{{baseUrl}}/objetos/mios"
           }
         },
         {
@@ -1812,7 +1983,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                  "pm.test(\"reclamadoPor poblado\", () => { const j = pm.response.json(); const o = j.data.find((x) => x._id === pm.collectionVariables.get('objetoId')); pm.expect(o.reclamadoPor.nombre).to.eql('Alumno Demo'); });"
+                  "pm.test(\"reclamadoPor poblado\", () => { const j = pm.response.json(); const o = j.data.find((x) => x._id === pm.collectionVariables.get('objetoId')); pm.expect(o.reclamadoPor.nombre).to.eql('Alumno Demo'); pm.expect(o.reclamadoPor.correo).to.match(/@/); pm.expect(o.telefonoReclamo).to.eql('8712223344'); });"
                 ]
               }
             }
@@ -1837,7 +2008,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                  "pm.test(\"sin reclamadoPor\", () => { const j = pm.response.json(); j.data.forEach((o) => pm.expect(o).to.not.have.property('reclamadoPor')); });"
+                  "pm.test(\"sin reclamadoPor\", () => { const j = pm.response.json(); j.data.forEach((o) => { pm.expect(o).to.not.have.property('reclamadoPor'); pm.expect(o).to.not.have.property('telefonoReclamo'); }); });"
                 ]
               }
             }

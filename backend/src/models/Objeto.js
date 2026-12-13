@@ -68,6 +68,13 @@ const objetoSchema = new Schema(
     },
     reportadoPor: { type: Schema.Types.ObjectId, ref: 'Usuario', required: true },
     reclamadoPor: { type: Schema.Types.ObjectId, ref: 'Usuario' },
+    // Teléfono opcional que deja quien reclama, para que el que reportó lo contacte.
+    telefonoReclamo: {
+      type: String,
+      trim: true,
+      set: vacioAUndefined,
+      match: [REGEX.telefono, C.telefonoInvalido],
+    },
     fechaReclamo: { type: Date },
     cerradoPor: { type: Schema.Types.ObjectId, ref: 'Usuario' },
     fechaCierre: { type: Date },
