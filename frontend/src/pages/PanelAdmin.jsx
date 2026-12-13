@@ -28,6 +28,16 @@ function Reclamante({ objeto }) {
     <span>
       <span className="font-medium text-azul-950 dark:text-white">{r.nombre}</span>
       <span className="block text-xs text-slate-500 dark:text-slate-400">{r.numeroControl}</span>
+      {r.correo && (
+        <a href={`mailto:${r.correo}`} className="block text-xs wrap-anywhere text-azul-700 hover:underline dark:text-dorado-300">
+          {r.correo}
+        </a>
+      )}
+      {objeto.telefonoReclamo && (
+        <a href={`tel:${objeto.telefonoReclamo}`} className="block text-xs text-azul-700 hover:underline dark:text-dorado-300">
+          {objeto.telefonoReclamo}
+        </a>
+      )}
     </span>
   );
 }

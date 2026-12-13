@@ -8,6 +8,7 @@ import {
   Clock,
   FileQuestion,
   HandHeart,
+  IdCard,
   LoaderCircle,
   Lock,
   Mail,
@@ -20,6 +21,7 @@ import {
 } from 'lucide-react';
 import ImagenObjeto from '../components/objetos/ImagenObjeto.jsx';
 import Modal from '../components/ui/Modal.jsx';
+import { Entrada } from '../components/ui/Campo.jsx';
 import { BadgeEstatus, BadgeTipo } from '../components/ui/Badge.jsx';
 import { Cargando, EstadoError, EstadoVacio } from '../components/ui/Estados.jsx';
 import { usePeticion } from '../hooks/usePeticion.js';
@@ -27,7 +29,8 @@ import { useAuth } from '../hooks/useAuth.js';
 import { useToast } from '../hooks/useToast.js';
 import { useTitulo } from '../hooks/useTitulo.js';
 import { api } from '../services/api.js';
-import { mensajeError } from '../utils/errores.js';
+import { erroresDeCampos, mensajeError } from '../utils/errores.js';
+import { REGEX } from '../utils/validaciones.js';
 import { formatearFecha } from '../utils/fechas.js';
 import { ICONO_LUGAR } from '../utils/iconos.js';
 import { L, etiqueta, fmt } from '../labels';
@@ -105,6 +108,49 @@ function TarjetaContacto({ objeto, autenticado }) {
   );
 }
 
+// Datos de quien reclamó: la API solo los manda al admin, a quien reportó y al propio reclamante.
+function TarjetaReclamo({ objeto, esReclamante }) {
+  const r = objeto.contactoReclamo;
+  if (!r) return null;
+  return (
+    <section className="tarjeta border-dorado-300 p-5 dark:border-dorado-600/50">
+      <h2 className="flex items-center gap-2 font-bold text-azul-950 dark:text-white">
+        <HandHeart className="size-4 text-dorado-600" aria-hidden />
+        {objeto.tipo === 'encontrado' ? D.reclamoTituloEncontrado : D.reclamoTituloPerdido}
+      </h2>
+      <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{esReclamante ? D.reclamoAyudaPropio : D.reclamoAyudaReportante}</p>
+      <dl className="mt-4 space-y-4">
+        <Dato Icono={UserRound} titulo={D.reclamoNombre}>
+          {r.nombre ?? L.comun.sinDato}
+        </Dato>
+        {r.numeroControl && (
+          <Dato Icono={IdCard} titulo={D.reclamoNumeroControl}>
+            {r.numeroControl}
+          </Dato>
+        )}
+        <Dato Icono={Mail} titulo={D.contactoCorreo}>
+          {r.correo ? (
+            <a href={`mailto:${r.correo}`} className="text-azul-700 underline-offset-2 hover:underline dark:text-dorado-300">
+              {r.correo}
+            </a>
+          ) : (
+            L.comun.sinDato
+          )}
+        </Dato>
+        <Dato Icono={Phone} titulo={D.contactoTelefono}>
+          {r.telefono ? (
+            <a href={`tel:${r.telefono}`} className="text-azul-700 underline-offset-2 hover:underline dark:text-dorado-300">
+              {r.telefono}
+            </a>
+          ) : (
+            D.reclamoSinTelefono
+          )}
+        </Dato>
+      </dl>
+    </section>
+  );
+}
+
 function Historial({ objeto }) {
   const eventos = [
     { Icono: Clock, texto: fmt(D.publicado, { fecha: formatearFecha(objeto.createdAt) }) },
@@ -142,7 +188,9 @@ export default function Detalle() {
   const { usuario, autenticado, esAdmin } = useAuth();
   const { datos: objeto, error, cargando, recargar, setDatos } = usePeticion(() => api.objetos.obtener(id), `${id}|${usuario?._id ?? ''}`);
   const [accion, setAccion] = useState(null); // 'reclamar' | 'cerrar' | 'eliminar'
-  const [modal, setModal] = useState(null); // 'cerrar' | 'eliminar'
+  const [modal, setModal] = useState(null); // 'reclamar' | 'cerrar' | 'eliminar'
+  const [telefono, setTelefono] = useState('');
+  const [errorTelefono, setErrorTelefono] = useState('');
 
   useTitulo(objeto?.nombre ?? (error ? D.noExisteTitulo : D.cargando));
 
@@ -167,6 +215,7 @@ export default function Detalle() {
 
   const esPropio = autenticado && idDe(objeto.reportadoPor) === usuario._id;
   const puedeReclamar = autenticado && !esAdmin && !esPropio && objeto.estatus === 'activo';
+  const esReclamante = autenticado && idDe(objeto.reclamadoPor) === usuario._id;
   const IconoLugar = ICONO_LUGAR[objeto.lugar] ?? ICONO_LUGAR.otro;
 
   // La respuesta de reclamar/cerrar no trae "contacto": se conserva el que ya teníamos.
@@ -184,11 +233,38 @@ export default function Detalle() {
     }
   };
 
-  const reclamar = () =>
-    ejecutar('reclamar', () => api.objetos.reclamar(id), (nuevo) => {
+  const abrirReclamo = () => {
+    setTelefono('');
+    setErrorTelefono('');
+    setModal('reclamar');
+  };
+
+  // Reclamar con teléfono opcional. Si el teléfono es inválido, la ventana sigue abierta con el error.
+  const reclamar = async () => {
+    const tel = telefono.trim();
+    if (tel && !REGEX.telefono.test(tel)) {
+      setErrorTelefono(L.validacion.telefonoInvalido);
+      return;
+    }
+    setAccion('reclamar');
+    try {
+      const nuevo = await api.objetos.reclamar(id, tel ? { telefono: tel } : {});
       setDatos((actual) => ({ ...nuevo, contacto: actual.contacto }));
+      setModal(null);
       toast.exito(objeto.tipo === 'encontrado' ? L.toasts.reclamadoMio : L.toasts.reclamadoTengo);
-    });
+    } catch (e) {
+      const campos = erroresDeCampos(e);
+      if (campos.telefono) {
+        setErrorTelefono(campos.telefono);
+      } else {
+        setModal(null);
+        toast.error(mensajeError(e));
+        if (e.codigo === 'NO_RECLAMABLE') recargar();
+      }
+    } finally {
+      setAccion(null);
+    }
+  };
 
   const cerrar = () =>
     ejecutar('cerrar', () => api.objetos.cerrar(id), (nuevo) => {
@@ -248,7 +324,7 @@ export default function Detalle() {
                 type="button"
                 whileTap={{ scale: 0.97 }}
                 className="btn-dorado mt-8 w-full py-3 text-base sm:w-auto"
-                onClick={reclamar}
+                onClick={abrirReclamo}
                 disabled={accion !== null}
               >
                 {accion === 'reclamar' ? <LoaderCircle className="size-5 animate-spin" aria-hidden /> : <HandHeart className="size-5" aria-hidden />}
@@ -260,6 +336,7 @@ export default function Detalle() {
 
         <motion.aside initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }} className="space-y-6">
           <TarjetaContacto objeto={objeto} autenticado={autenticado} />
+          <TarjetaReclamo objeto={objeto} esReclamante={esReclamante} />
           {autenticado && <Historial objeto={objeto} />}
 
           {esAdmin && (
@@ -288,6 +365,33 @@ export default function Detalle() {
           )}
         </motion.aside>
       </div>
+
+      <Modal
+        abierto={modal === 'reclamar'}
+        titulo={objeto.tipo === 'encontrado' ? M.reclamarTituloEncontrado : M.reclamarTituloPerdido}
+        texto={M.reclamarTexto}
+        textoConfirmar={accion === 'reclamar' ? A.reclamando : M.reclamarConfirmar}
+        cargando={accion === 'reclamar'}
+        onConfirmar={reclamar}
+        onCancelar={() => setModal(null)}
+      >
+        <Entrada
+          type="tel"
+          inputMode="numeric"
+          etiqueta={M.reclamarTelefono}
+          placeholder={L.formulario.campos.telefonoContacto.placeholder}
+          ayuda={M.reclamarTelefonoAyuda}
+          opcional
+          maxLength={10}
+          value={telefono}
+          error={errorTelefono}
+          onChange={(e) => {
+            setTelefono(e.target.value);
+            setErrorTelefono('');
+          }}
+          onKeyDown={(e) => e.key === 'Enter' && reclamar()}
+        />
+      </Modal>
 
       <Modal
         abierto={modal === 'cerrar'}

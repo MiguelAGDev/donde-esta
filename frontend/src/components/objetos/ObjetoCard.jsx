@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, HandHeart } from 'lucide-react';
 import ImagenObjeto from './ImagenObjeto.jsx';
 import { BadgeEstatus, BadgeTipo } from '../ui/Badge.jsx';
 import { ICONO_LUGAR } from '../../utils/iconos.js';
@@ -45,6 +45,12 @@ export default function ObjetoCard({ objeto }) {
               <CalendarDays className="size-4 shrink-0 text-azul-500 dark:text-azul-300" aria-hidden />
               {fmt(textoFecha, { fecha: formatearFecha(objeto.fecha) })}
             </p>
+            {objeto.estatus === 'reclamado' && objeto.reclamadoPor?.nombre && (
+              <p className="flex items-center gap-2 font-medium text-dorado-800 dark:text-dorado-300">
+                <HandHeart className="size-4 shrink-0" aria-hidden />
+                <span className="truncate">{fmt(L.tarjeta.reclamadoPor, { nombre: objeto.reclamadoPor.nombre })}</span>
+              </p>
+            )}
           </div>
         </div>
       </Link>

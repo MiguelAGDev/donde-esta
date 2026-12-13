@@ -101,7 +101,8 @@
     "fechaPerdido": "Se perdió el {fecha}",
     "fechaEncontrado": "Se encontró el {fecha}",
     "enLugar": "en {lugar}",
-    "sinImagen": "Sin foto"
+    "sinImagen": "Sin foto",
+    "reclamadoPor": "Reclamado por {nombre}"
   },
   "detalle": {
     "cargando": "Cargando reporte…",
@@ -125,7 +126,14 @@
     "contactoBloqueado": "Inicia sesión para ver los datos de contacto.",
     "contactoBloqueadoCta": "Iniciar sesión",
     "historial": "Historial",
-    "accionesAdmin": "Acciones de admin"
+    "accionesAdmin": "Acciones de admin",
+    "reclamoTituloEncontrado": "Quién dice que es suyo",
+    "reclamoTituloPerdido": "Quién dice que lo tiene",
+    "reclamoNombre": "Nombre",
+    "reclamoNumeroControl": "Número de control",
+    "reclamoSinTelefono": "No dejó teléfono",
+    "reclamoAyudaReportante": "Contáctalo para acordar la entrega.",
+    "reclamoAyudaPropio": "Estos son los datos que verá quien hizo el reporte."
   },
   "acciones": {
     "esMio": "Es mío",
@@ -143,7 +151,13 @@
     "eliminarConfirmar": "Sí, eliminar",
     "cerrarTitulo": "¿Cerrar este caso?",
     "cerrarTexto": "Confirma que «{nombre}» ya volvió con su dueño. El caso dejará de aparecer en el listado.",
-    "cerrarConfirmar": "Sí, cerrar caso"
+    "cerrarConfirmar": "Sí, cerrar caso",
+    "reclamarTituloEncontrado": "¿Este objeto es tuyo?",
+    "reclamarTituloPerdido": "¿Tú lo tienes?",
+    "reclamarTexto": "Quien hizo el reporte verá tu nombre y tu correo institucional para contactarte. Si quieres, deja también tu teléfono.",
+    "reclamarConfirmar": "Enviar",
+    "reclamarTelefono": "Teléfono / WhatsApp",
+    "reclamarTelefonoAyuda": "10 dígitos. Solo lo verán quien hizo el reporte y el admin."
   },
   "formulario": {
     "tituloAlta": "Reportar un objeto",

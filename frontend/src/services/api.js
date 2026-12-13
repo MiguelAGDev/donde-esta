@@ -88,7 +88,7 @@ export const api = {
     obtener: (id) => solicitud('GET', ruta(id)),
     crear: (datos) => solicitud('POST', '/objetos', { body: datos }),
     actualizar: (id, datos) => solicitud('PUT', ruta(id), { body: datos }),
-    reclamar: (id) => solicitud('PATCH', `${ruta(id)}/reclamar`),
+    reclamar: (id, datos = {}) => solicitud('PATCH', `${ruta(id)}/reclamar`, { body: datos }),
     cerrar: (id) => solicitud('PATCH', `${ruta(id)}/cerrar`),
     eliminar: (id) => solicitud('DELETE', ruta(id)),
   },
